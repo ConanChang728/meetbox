@@ -29,7 +29,7 @@ The same by hand. Paste one block after the other, and wait until each one is fi
 ```
 echo "deb https://repo.download.nvidia.com/jetson/common r36.4 main" | sudo tee /etc/apt/sources.list.d/meetbox-nvidia.list
 sudo apt-get update
-sudo apt-get install -y git curl nvidia-container
+sudo apt-get install -y git curl nvidia-container-toolkit
 sudo rm /etc/apt/sources.list.d/meetbox-nvidia.list
 ```
 The first line is needed because some boxes come with NVIDIA's source switched off. The last line takes it away again. "Configured multiple times" is no fault.
@@ -100,7 +100,7 @@ The page opens by itself, or open http://localhost:8090
 | `docker: 'compose' is not a docker command` or `unknown command: docker compose` | Step 2: Docker Compose is missing |
 | `permission denied` with `docker.sock` | Step 4, or restart the box |
 | `unknown or invalid runtime name: nvidia` | Steps 1 and 3: NVIDIA's part for Docker is missing, or Docker does not know it |
-| `Unable to locate package nvidia-container` | Step 1, with its first line |
+| `Unable to locate package nvidia-container-toolkit` | Step 1, with its first line |
 | `NVS is running` | `nvs off`, then again |
 
 What comes from where: `install.json` and `docs/BUILD-ON-YOUR-BOX.md`. `meetbox demo` puts an example meeting into the list, when there is one in `demo/demo2` (made with `app/demo.py` from a recording of your own).

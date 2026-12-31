@@ -5,7 +5,7 @@ S=/var/tmp/box; mkdir -p $S 2>/dev/null; chmod 777 $S 2>/dev/null; n=$(basename 
 case $n in
   dpkg) [ "$2" = docker-ce ] && [ -e $S/docker-ce ] && exit 0
     case "$2" in nvidia-l4t*) [ -e $S/l4t ] ;; *) exit 1 ;; esac ;;
-  apt-get) for p; do case $p in docker.io) groupadd -f docker; ln -sf /box/stand-in /usr/local/bin/docker ;; nvidia-container) grep -rqs '^deb .*nvidia.com/jetson/common r36.4 main' /etc/apt/sources.list.d || { echo 'E: Unable to locate package nvidia-container'; exit 100; }; ln -sf /box/stand-in /usr/local/bin/nvidia-ctk ;; nvidia-l4t-*) touch $S/l4t ;; docker-*) touch $S/$p ;; esac; done ;;
+  apt-get) for p; do case $p in docker.io) groupadd -f docker; ln -sf /box/stand-in /usr/local/bin/docker ;; nvidia-container-toolkit) grep -rqs '^deb .*nvidia.com/jetson/common r36.4 main' /etc/apt/sources.list.d || { echo 'E: Unable to locate package nvidia-container-toolkit'; exit 100; }; ln -sf /box/stand-in /usr/local/bin/nvidia-ctk ;; nvidia-l4t-*) touch $S/l4t ;; docker-*) touch $S/$p ;; esac; done ;;
   nvidia-ctk) touch $S/runtime ;;
   docker)
     case "$1 $2" in "buildx version") [ -e $S/docker-buildx ]; exit ;; "compose version") [ -e $S/docker-compose-v2 ]; exit ;; esac

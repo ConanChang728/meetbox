@@ -38,6 +38,6 @@ rm -rf $H; mkdir $H; echo x > $H/x; chown -R me $H; no --yes; grep -q "something
 rm -rf $H; touch $S/nobuild; rm $S/meetbox-*; no --yes; grep -q "could not be built" /tmp/o; rm $S/nobuild; run --yes; say "after a build that failed: goes on"
 # a box with this setup: Docker from docker.com, NVIDIA's source switched off, its part for Docker and the right missing
 down; echo '#deb https://repo.download.nvidia.com/jetson/common r36.4 main' > /etc/apt/sources.list.d/nvidia-l4t-apt-source.list; rm /usr/local/bin/nvidia-ctk $S/runtime; touch $S/docker-ce; gpasswd -d me docker >/dev/null; : > $S/calls
-run --yes; grep -q "Installing: nvidia-container\\." /tmp/o; [ -e $S/runtime ]; grep -q "MeetBox is ready" /tmp/o; not grep -q "docker.io" $S/calls; grep -q '^#deb' /etc/apt/sources.list.d/nvidia-l4t-apt-source.list; not [ -e /etc/apt/sources.list.d/meetbox-nvidia.list ]; say "NVIDIA's source switched off: its part is installed, the source stays off"
+run --yes; grep -q "Installing: nvidia-container-toolkit\\." /tmp/o; [ -e $S/runtime ]; grep -q "MeetBox is ready" /tmp/o; not grep -q "docker.io" $S/calls; grep -q '^#deb' /etc/apt/sources.list.d/nvidia-l4t-apt-source.list; not [ -e /etc/apt/sources.list.d/meetbox-nvidia.list ]; say "NVIDIA's source switched off: its part is installed, the source stays off"
 echo '# R35 (release), REVISION: 4.1' > /etc/nv_tegra_release; no --yes; grep -q "JetPack 6.2" /tmp/o; say "an older JetPack: stops at once"
 echo OK

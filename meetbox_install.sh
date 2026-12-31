@@ -28,7 +28,7 @@ main() {
     docker buildx version >/dev/null 2>&1 || N="$N $b"
     docker compose version >/dev/null 2>&1 || N="$N $c"
   fi
-  command -v nvidia-ctk >/dev/null || N="$N nvidia-container"
+  command -v nvidia-ctk >/dev/null || N="$N nvidia-container-toolkit"   # not nvidia-container: that one starts a job of its own that installs and changes Docker
   ls /usr/lib/aarch64-linux-gnu/nvidia/libcuda.so* >/dev/null 2>&1 || dpkg -s nvidia-l4t-cuda >/dev/null 2>&1 || N="$N nvidia-l4t-cuda"
   if [ -n "$N" ]; then
     echo "Installing:$N. It asks for the password of this device."
