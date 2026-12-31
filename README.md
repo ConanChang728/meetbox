@@ -9,21 +9,90 @@ Live captions in the languages you choose (English, Japanese, Simplified and Tra
 - **No login.** Use it only on a separate network until roles are added.
 
 ## Install on a new box
-An NVIDIA Jetson Orin NX with 16 GB, JetPack 6.2, Docker (with buildx, compose and NVIDIA's container toolkit), a microphone, 40 GB free, internet for this once. One line:
+**You need:** an NVIDIA Jetson Orin NX with 16 GB and JetPack 6.2, a microphone, 40 GB free, and internet for this once. Quit NVS and other AI apps first. It takes about 45 minutes to 2 hours (calculated).
+
+### The easy way: one command
+Open a terminal on the box, paste this line, press Enter:
 
 ```
-git clone https://github.com/conanchang728/meetbox.git ~/meetbox && ~/meetbox/scripts/install
+wget -qO- https://raw.githubusercontent.com/ConanChang728/meetbox/main/meetbox_install.sh | bash
 ```
 
-It looks first whether the box can do it, asks once for your yes to NVIDIA's licence, then loads the AI models (5.8 GB) and NVIDIA's parts (5.6 GB) from their makers, builds the rest on the box, and makes the icon. About an hour, or two on a slow connection. If it is stopped, run it again: it goes on where it was. What comes from where: `install.json` and `docs/BUILD-ON-YOUR-BOX.md`.
+It asks for the password of the box, and once for `yes` to NVIDIA's licence. Then it does everything, also Docker and Docker Compose, and opens MeetBox. **If it stops, paste the same line again:** it goes on where it was. Meetings, settings and models stay.
 
-Then `meetbox start`. Only this box can open the page; with `scripts/install --all` every device on the network can, and there is no login. `meetbox demo` puts an example meeting into the list, when there is one in `demo/demo2` (made with `app/demo.py` from a recording of your own).
+Only this box can open the page. For every device on the network (there is no password!), put `bash -s -- --all` in place of `bash` at the end, on the first install.
+
+### Step by step
+The same by hand. Paste one block after the other, and wait until each one is finished.
+
+**1. Install Docker, Docker Compose and the tools**
+```
+sudo apt-get update
+sudo apt-get install -y git curl docker.io docker-buildx docker-compose-v2 nvidia-container
+```
+If Docker from docker.com is on the box already, use `docker-ce docker-buildx-plugin docker-compose-plugin` in place of `docker.io docker-buildx docker-compose-v2`.
+
+**2. Connect Docker with the graphics chip**
+```
+sudo nvidia-ctk runtime configure --runtime=docker
+sudo systemctl restart docker
+```
+
+**3. Allow yourself to use Docker**
+```
+sudo usermod -aG docker $USER
+newgrp docker
+```
+`newgrp` is only for this terminal. Everywhere else it counts after you restart the box.
+
+**4. Check Docker.** Each line must answer with a version, without an error
+```
+docker version
+docker compose version
+docker buildx version
+```
+
+**5. Get MeetBox and make its settings file**
+```
+git clone https://github.com/ConanChang728/meetbox.git ~/meetbox
+cd ~/meetbox
+cp .env.example .env
+sed -i 's/^MB_HOST=.*/MB_HOST=127.0.0.1/' .env
+```
+The last line lets only this box open the page. Leave it out for every device on the network (there is no password!).
+
+**6. Load the AI models** (5.8 GB)
+```
+scripts/get-models
+```
+
+**7. Build MeetBox** (loads 5.6 GB from NVIDIA, under [NVIDIA's licence](https://docs.nvidia.com/jetson/jetpack/eula/index.html); the longest step, the compiler alone takes about 26 minutes)
+```
+docker compose build
+```
+
+**8. Make the icon and the command, and start**
+```
+scripts/install-launcher.sh
+~/.local/bin/meetbox start
+```
+The page opens by itself, or open http://localhost:8090
+
+### If something is wrong
+| You see | Do this |
+|---|---|
+| `docker: 'compose' is not a docker command` or `unknown command: docker compose` | Step 1: Docker Compose is missing |
+| `permission denied` with `docker.sock` | Step 3, or restart the box |
+| `unknown or invalid runtime name: nvidia` | Step 2 |
+| `NVS is running` | `nvs off`, then again |
+
+What comes from where: `install.json` and `docs/BUILD-ON-YOUR-BOX.md`. `meetbox demo` puts an example meeting into the list, when there is one in `demo/demo2` (made with `app/demo.py` from a recording of your own).
 
 **Every day:** `meetbox start` or a double click on the icon. `meetbox off` (or right click on the icon in the app menu) turns off only MeetBox and frees its memory; meetings, settings and models stay. It refuses while a meeting runs. MeetBox does not start while NVS runs: `nvs off` first.
 
-The rest of this chapter is the long form, with the optional models.
+The next chapter tells more about each part, with the optional models.
 
-## Install by hand
+## More about the parts
 Rules: use your own folder `~/meetbox`, port 8090. Do not change the NVS setup. Stop NVS during a test and start it again after.
 
 1. `git clone` this repository to `~/meetbox`, then `cp .env.example .env`.
@@ -44,7 +113,7 @@ Rules: use your own folder `~/meetbox`, port 8090. Do not change the NVS setup. 
 4. Microphone: nothing to set. `MB_AUDIO=auto` takes a USB microphone first, then the 3.5 mm jack, also when it is plugged in later.
    Cameras: on the page, Settings > Cameras (IP or USB). Set the camera to H.264: some browsers cannot show H.265. `MB_CAMERA` is only for the tests.
 5. `docker compose build`, then `docker compose up -d`, open `http://<box>:8090`. After a change in `.env`: `docker compose up -d app` again.
-   Tests: `docker compose run --rm dev`. The box's own Python 3.10 cannot run this code. After a change of the page also run `sh tests/check_page.sh` (needs the `node:22-alpine` image) and `sh tests/ui.sh`. After a change of `scripts/install`, `install.json` or a Dockerfile: `python3 tests/install_check.py`.
+   Tests: `docker compose run --rm dev`. The box's own Python 3.10 cannot run this code. After a change of the page also run `sh tests/check_page.sh` (needs the `node:22-alpine` image) and `sh tests/ui.sh`. After a change of `scripts/install`, `install.json` or a Dockerfile: `python3 tests/install_check.py` and `sh tests/box/run.sh`.
    **Click-test** `sh tests/ui.sh` (about 4 minutes, needs the `zenika/alpine-chrome:124` image and the AI servers): a real browser presses every button and creates, edits, saves and deletes meetings and words. It uses copies of the app with empty data and a pretend microphone, camera and monitor, so the real meetings are never touched. At the end it names each control that was shown and never pressed. A fault the owner finds gets a step in `tests/ui.py`.
    **Health check**: every hour, and with Settings > Device > Check now (`app/health.py`).
 

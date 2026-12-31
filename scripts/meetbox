@@ -7,6 +7,8 @@
 #   meetbox open     open the page in the browser of this box
 #   meetbox demo     put the example meeting of this package (demo/demo2) into the list of meetings
 DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; cd "$DIR" || exit 1
+# Just added to the group docker, and not signed in again since: take the right for this one call
+if [ -z "$MB_SG" ] && ! docker info >/dev/null 2>&1 && id -nG "$(id -un)" | grep -qw docker; then exec sg docker -c "MB_SG=1 '$DIR/scripts/meetbox' ${1:-status}"; fi
 URL=http://localhost:8090; LOG=/tmp/meetbox-$(id -u).log
 say() { echo "$1"; [ -n "$DISPLAY$WAYLAND_DISPLAY" ] && command -v notify-send >/dev/null 2>&1 && notify-send -i "$DIR/static/logo.svg" MeetBox "$1"; return 0; }
 state() { curl -s -m 5 "$URL/api/state"; }
@@ -18,6 +20,8 @@ case "${1:-status}" in
     if state | grep -q '"app":"meetbox"'; then say "MeetBox is already running."; show; exit 0; fi
     for f in gemma/gemma-4-E4B-it-Q4_0.gguf gpu/Qwen3-ASR-0.6B-Q8_0.gguf gpu/mmproj-Qwen3-ASR-0.6B-BF16.gguf silero_vad.onnx; do [ -s "models/$f" ] || { say "Not started: the model $f is missing. Run scripts/get-models once, with internet"; exit 1; }; done
     mkdir -p "$HOME/Documents/MeetBox"  # the folders of saved meetings belong to the user, not to root
+    # A light named in .env that this box does not have: without it, else Docker cannot start
+    for v in MB_LED MB_LED_WIFI; do l=$(sed -n "s/^$v=//p" .env 2>/dev/null); [ -z "$l" ] || [ -e "$l" ] || export "$v=/dev/null"; done
     say "MeetBox is starting. This takes about a minute."
     docker compose up -d >"$LOG" 2>&1 || { say "MeetBox could not start: see $LOG"; exit 1; }
     n=0; until state | grep -q '"app":"meetbox"'; do n=$((n + 1)); [ $n -gt 60 ] && { say "MeetBox does not answer: see $LOG"; exit 1; }; sleep 1; done

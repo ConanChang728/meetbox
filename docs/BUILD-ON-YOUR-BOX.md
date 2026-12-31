@@ -4,7 +4,7 @@
 Two images of MeetBox stand on NVIDIA's JetPack image: `meetbox-llama` (speech and translation) and `meetbox-face` (face detection). NVIDIA's licence does not let us hand out all of JetPack. So we give the source and the build files, and each box makes its images itself. The NVIDIA parts, also those for face detection, then come straight from NVIDIA, under NVIDIA's licence, which the user accepts.
 
 ## How
-`scripts/install`, one command. `install.json` is its list, in the form that the Deck reads too (all but the commit of the code):
+`meetbox_install.sh` in the main folder does everything on a new box: Docker and the tools, the code, then `scripts/install`, then the start. `scripts/install` loads and builds. `install.json` is its list, in the form that the Deck reads too (all but the commit of the code):
 
 | What | From | Size | Fixed by |
 |---|---|---|---|

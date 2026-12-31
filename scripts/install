@@ -31,6 +31,8 @@ class Far:
 
 
 def there(image): return out("docker", "image", "inspect", "--format", "x", image) is not None
+def done(x): return not x["image"].endswith(":latest") and there(x["image"])   # its tag is a version: a new one is built only when the tag changes
+def base(): return there(LIST["pull"][0]["image"]) or all(done(x) for x in LIST["build"][:2])
 def right(f): p = DIR / f["path"]; return p.is_file() and p.stat().st_size == f["size"]
 
 
@@ -47,8 +49,8 @@ def check(build=True):
     for n, c in (("docker compose", "compose"), ("docker buildx", "buildx")):
         if out("docker", c, "version") is None: bad.append(f"{n} is missing.")
     if re.search(NVS, out("docker", "ps", "--format", "{{.Names}}") or "", re.M): bad.append("NVS is running, and the memory is not enough for both. Turn it off first: nvs off")
-    elif build and mem["MemAvailable"] < 8: bad.append(f"Only {mem['MemAvailable']:.0f} GB of memory is free; building needs about 8. Close other programs.")
-    need = LIST["disk"] - sum(f["size"] for f in LIST["files"] if right(f)) / GB - (20 if there(LIST["pull"][0]["tag"]) else 0)
+    elif build and not all(done(x) for x in LIST["build"][:2]) and mem["MemAvailable"] < 8: bad.append(f"Only {mem['MemAvailable']:.0f} GB of memory is free; building needs about 8. Close other programs.")
+    need = LIST["disk"] - sum(f["size"] for f in LIST["files"] if right(f)) / GB - (20 if base() else 0)
     for d in {os.stat(p).st_dev: p for p in (DIR, out("docker", "info", "--format", "{{.DockerRootDir}}") or "/") if os.path.isdir(p)}.values():
         free = shutil.disk_usage(d).free / GB
         if free < need: bad.append(f"{need:.0f} GB must be free on the disk with {d}. There are {free:.0f} GB.")
@@ -84,7 +86,8 @@ def models(far):
 def pull(far):
     """docker says no bytes here: the space it fills tells how far."""
     x = LIST["pull"][0]; root = out("docker", "info", "--format", "{{.DockerRootDir}}") or "/"; root = root if os.path.isdir(root) else "/"
-    if out("docker", "image", "inspect", "--format", "x", x["image"]) is None:
+    if base(): far(1); return
+    if not there(x["image"]):
         for go in range(5):
             used = shutil.disk_usage(root).used; p = subprocess.Popen(["docker", "pull", "-q", x["image"]], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
             while p.poll() is None: far(min(.99, (shutil.disk_usage(root).used - used) / 21e9)); time.sleep(.5)
@@ -97,7 +100,7 @@ def pull(far):
 
 def build(x, far):
     """The compiler counts its files ([12/345]); before that, the clock against our own box."""
-    log = DIR / "data/install.log"; log.parent.mkdir(exist_ok=True); t0, n = time.monotonic(), [0, 0]
+    log = pathlib.Path.home() / ".cache/meetbox/install.log"; log.parent.mkdir(parents=True, exist_ok=True); t0, n = time.monotonic(), [0, 0]
     p = subprocess.Popen(["docker", "build", "--progress=plain", "-t", x["image"], *(["--target", x["target"]] if "target" in x else []), x["dir"]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=os.environ | {"DOCKER_BUILDKIT": "1"})
     def hear():
         with open(log, "a") as f:
@@ -119,6 +122,9 @@ def settings():
         for v, led in (("MB_LED", "sys-led/brightness"), ("MB_LED_WIFI", "wlan-led")):
             p = os.path.realpath("/sys/class/leds/" + led); t = re.sub(rf"(?m)^{v}=.*\n", f"{v}={p}\n" if os.path.exists(p) else "", t if t.endswith("\n") else t + "\n")
         env.write_text(t)
+    else:   # made by hand: only the lines of lights that are not there go, because Docker could not start with them
+        t = env.read_text(); n = "".join(l for l in t.splitlines(True) if not ((m := re.match(r"MB_LED(?:_WIFI)?=(/\S+)", l)) and not os.path.exists(m[1])))
+        if n != t: env.write_text(n)
     for d in (DIR / "data", DIR / "models/added", pathlib.Path.home() / "Documents/MeetBox"): d.mkdir(parents=True, exist_ok=True)
     subprocess.run(["sh", "scripts/install-launcher.sh"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -138,7 +144,7 @@ def main():
     far = Far([700, 900, *(x["sec"] for x in LIST["build"]), 10])
     far.step("Loading the AI models"); models(far)
     far.step("Loading NVIDIA's parts"); pull(far)
-    for x in LIST["build"]: far.step(f"Building {x['image'].split(':')[0]}"); build(x, far)
+    for x in LIST["build"]: far.step(f"Building {x['image'].split(':')[0]}"); far(1) if done(x) else build(x, far)
     far.step("Making the settings"); settings()
     if empty: out("docker", "builder", "prune", "-af")   # only what this install left
     far(1); print("\n" * TTY + "MeetBox is installed. Start it with scripts/meetbox start, or with the icon on the desktop.")

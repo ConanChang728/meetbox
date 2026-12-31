@@ -1,0 +1,20 @@
+#!/bin/bash
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# Stands in for apt-get, dpkg, systemctl, docker and nvidia-ctk
+S=/var/tmp/box; mkdir -p $S 2>/dev/null; chmod 777 $S 2>/dev/null; n=$(basename "$0"); echo "$n $*" >> $S/calls; chmod 666 $S/calls 2>/dev/null; f() { echo "$1" | tr '/:@' ___; }
+case $n in
+  dpkg) case "$2" in nvidia-l4t*) [ -e $S/l4t ] ;; *) exit 1 ;; esac ;;
+  apt-get) for p; do case $p in docker.io) groupadd -f docker; ln -sf /box/stand-in /usr/local/bin/docker ;; nvidia-container) ln -sf /box/stand-in /usr/local/bin/nvidia-ctk ;; nvidia-l4t-*) touch $S/l4t ;; docker-*) touch $S/$p ;; esac; done ;;
+  nvidia-ctk) touch $S/runtime ;;
+  docker)
+    case "$1 $2" in "buildx version") [ -e $S/docker-buildx ]; exit ;; "compose version") [ -e $S/docker-compose-v2 ]; exit ;; esac
+    id -nG | grep -qw docker || [ "$(id -u)" = 0 ] || { echo "permission denied" >&2; exit 1; }
+    case "$1 $2" in
+      "info --format") case "$3" in *Runtimes*) [ -e $S/runtime ] && echo '{"nvidia":1}' || echo '{"runc":1}' ;; *Root*) echo / ;; *) echo 29 ;; esac ;;
+      "image inspect") for l; do :; done; [ -e "$S/$(f "$l")" ] && echo x ;;
+      "pull -q") touch "$S/$(f "$3")" ;; "tag "*) touch "$S/$(f "$3")" ;;
+      "build "*) [ -e $S/nobuild ] && { echo "ERROR: no"; exit 1; }; touch "$S/$(f "$4")" ;;
+      "compose up") mkdir -p /tmp/w8090/api /tmp/w8091; echo '{"app":"meetbox","live":null}' > /tmp/w8090/api/state; echo '"value":"loaded"' > /tmp/w8091/models
+        for p in 8090 8091; do setsid python3 -m http.server -d /tmp/w$p $p >/dev/null 2>&1 & done; sleep .5 ;;
+    esac ;;
+esac
