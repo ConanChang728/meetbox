@@ -29,19 +29,28 @@ main() {
     docker compose version >/dev/null 2>&1 || N="$N $c"
   fi
   command -v nvidia-ctk >/dev/null || N="$N nvidia-container"
-  for p in nvidia-l4t-cuda nvidia-l4t-gstreamer; do dpkg -s $p >/dev/null 2>&1 || N="$N $p"; done
+  ls /usr/lib/aarch64-linux-gnu/nvidia/libcuda.so* >/dev/null 2>&1 || dpkg -s nvidia-l4t-cuda >/dev/null 2>&1 || N="$N nvidia-l4t-cuda"
   if [ -n "$N" ]; then
     echo "Installing:$N. It asks for the password of this device."
-    L=/etc/apt/sources.list.d/nvidia-l4t-apt-source.list; [ ! -f $L ] || sudo sed -i 's|^#\s*deb https://repo.download.nvidia.com/jetson|deb https://repo.download.nvidia.com/jetson|' $L
+    # Some makers switch NVIDIA's source off, so that an update cannot change their system. It stays off: ours is there only for this moment
+    A=/etc/apt; L=$A/sources.list.d/meetbox-nvidia.list
+    if ! grep -rqsE '^deb .*repo.download.nvidia.com/jetson/common' $A/sources.list $A/sources.list.d; then
+      trap 'sudo rm -f /etc/apt/sources.list.d/meetbox-nvidia.list' EXIT
+      V="r36.$(sed -nE 's/^# R36 .*REVISION: ([0-9]+).*/\1/p' "$T/etc/nv_tegra_release")"
+      for s in common t234; do echo "deb https://repo.download.nvidia.com/jetson/$s $V main"; done | sudo tee $L >/dev/null
+      [ -e $A/trusted.gpg.d/jetson-ota-public.asc ] || sudo wget -q -O $A/trusted.gpg.d/jetson-ota-public.asc https://repo.download.nvidia.com/jetson/jetson-ota-public.asc || die "NVIDIA's key could not be loaded. Is the device on the internet?"
+    fi
     sudo apt-get -o DPkg::Lock::Timeout=300 update -q </dev/null >/dev/null || die "the parts could not be looked up. Is the device on the internet?"
     sudo DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 install -y -q $N </dev/null >/dev/null || die "these could not be installed:$N"
+    if [ -e $L ]; then sudo rm -f $L; trap - EXIT; fi
   fi
   # The right to use Docker. "newgrp docker" would open a new shell and end this script, so the steps below go through sg
   if ! id -nG "$ME" | tr ' ' '\n' | grep -qx docker; then echo "Giving $ME the right to use Docker."; sudo usermod -aG docker "$ME" || die "$ME could not get the right to use Docker"; fi
   dock() { if docker info >/dev/null 2>&1; then "$@"; else sg docker -c "$(printf '%q ' "$@")"; fi; }
   dock docker info >/dev/null 2>&1 || { sudo systemctl enable -q --now docker || true; dock docker info >/dev/null 2>&1; } || die "Docker does not start. Restart the device, then run this again"
   if ! dock docker info --format '{{json .Runtimes}}' | grep -q nvidia; then
-    [ -z "$(dock docker ps -q)" ] || die "Docker must restart once, but something is running in it. Turn that off, then run this again"
+    W="$(dock docker ps --format '{{.Names}}' | grep -v '^meetbox-' | tr '\n' ' ')" || true
+    [ -z "$W" ] || die "Docker must restart once, but this is running in it: $W. Turn it off, then run this again"
     sudo nvidia-ctk runtime configure --runtime=docker >/dev/null 2>&1 && sudo systemctl restart docker || die "Docker could not be connected with the graphics chip"
   fi
   echo "Ready."

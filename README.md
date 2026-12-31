@@ -25,34 +25,50 @@ Only this box can open the page. For every device on the network (there is no pa
 ### Step by step
 The same by hand. Paste one block after the other, and wait until each one is finished.
 
-**1. Install Docker, Docker Compose and the tools**
+**1. Install the tools and NVIDIA's part for Docker**
 ```
+echo "deb https://repo.download.nvidia.com/jetson/common r36.4 main" | sudo tee /etc/apt/sources.list.d/meetbox-nvidia.list
 sudo apt-get update
-sudo apt-get install -y git curl docker.io docker-buildx docker-compose-v2 nvidia-container
+sudo apt-get install -y git curl nvidia-container
+sudo rm /etc/apt/sources.list.d/meetbox-nvidia.list
 ```
-If Docker from docker.com is on the box already, use `docker-ce docker-buildx-plugin docker-compose-plugin` in place of `docker.io docker-buildx docker-compose-v2`.
+The first line is needed because some boxes come with NVIDIA's source switched off. The last line takes it away again. "Configured multiple times" is no fault.
 
-**2. Connect Docker with the graphics chip**
+**2. Install Docker and Docker Compose.** First look what is there:
+```
+docker compose version
+docker buildx version
+```
+Both answer with a version: go on with step 3. `docker: command not found`: paste this:
+```
+sudo apt-get install -y docker.io docker-buildx docker-compose-v2
+```
+Docker is there, but one of the two is missing: paste this. If it says "Unable to locate package", paste the block above:
+```
+sudo apt-get install -y docker-buildx-plugin docker-compose-plugin
+```
+
+**3. Connect Docker with the graphics chip**
 ```
 sudo nvidia-ctk runtime configure --runtime=docker
 sudo systemctl restart docker
 ```
 
-**3. Allow yourself to use Docker**
+**4. Allow yourself to use Docker**
 ```
 sudo usermod -aG docker $USER
 newgrp docker
 ```
 `newgrp` is only for this terminal. Everywhere else it counts after you restart the box.
 
-**4. Check Docker.** Each line must answer with a version, without an error
+**5. Check Docker.** Each line must answer with a version, without an error
 ```
 docker version
 docker compose version
 docker buildx version
 ```
 
-**5. Get MeetBox and make its settings file**
+**6. Get MeetBox and make its settings file**
 ```
 git clone https://github.com/ConanChang728/meetbox.git ~/meetbox
 cd ~/meetbox
@@ -61,17 +77,17 @@ sed -i 's/^MB_HOST=.*/MB_HOST=127.0.0.1/' .env
 ```
 The last line lets only this box open the page. Leave it out for every device on the network (there is no password!).
 
-**6. Load the AI models** (5.8 GB)
+**7. Load the AI models** (5.8 GB)
 ```
 scripts/get-models
 ```
 
-**7. Build MeetBox** (loads 5.6 GB from NVIDIA, under [NVIDIA's licence](https://docs.nvidia.com/jetson/jetpack/eula/index.html); the longest step, the compiler alone takes about 26 minutes)
+**8. Build MeetBox** (loads 5.6 GB from NVIDIA, under [NVIDIA's licence](https://docs.nvidia.com/jetson/jetpack/eula/index.html); the longest step, the compiler alone takes about 26 minutes)
 ```
 docker compose build
 ```
 
-**8. Make the icon and the command, and start**
+**9. Make the icon and the command, and start**
 ```
 scripts/install-launcher.sh
 ~/.local/bin/meetbox start
@@ -81,9 +97,10 @@ The page opens by itself, or open http://localhost:8090
 ### If something is wrong
 | You see | Do this |
 |---|---|
-| `docker: 'compose' is not a docker command` or `unknown command: docker compose` | Step 1: Docker Compose is missing |
-| `permission denied` with `docker.sock` | Step 3, or restart the box |
-| `unknown or invalid runtime name: nvidia` | Step 2 |
+| `docker: 'compose' is not a docker command` or `unknown command: docker compose` | Step 2: Docker Compose is missing |
+| `permission denied` with `docker.sock` | Step 4, or restart the box |
+| `unknown or invalid runtime name: nvidia` | Steps 1 and 3: NVIDIA's part for Docker is missing, or Docker does not know it |
+| `Unable to locate package nvidia-container` | Step 1, with its first line |
 | `NVS is running` | `nvs off`, then again |
 
 What comes from where: `install.json` and `docs/BUILD-ON-YOUR-BOX.md`. `meetbox demo` puts an example meeting into the list, when there is one in `demo/demo2` (made with `app/demo.py` from a recording of your own).

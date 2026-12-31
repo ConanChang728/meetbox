@@ -21,7 +21,7 @@ not() { if "$@"; then echo "this should not be there: $*"; false; fi; }
 down() { pkill -f http.server || true; }
 
 no; grep -q -- --yes /tmp/o; not [ -e $H/models/silero_vad.onnx ]; grep -q docker-buildx $S/calls; grep -q docker-compose-v2 $S/calls; id -nG me | grep -qw docker; say "an empty box: tools and rights; without a yes to the licence no model is loaded"
-script -qec "sudo -u me -H env MEETBOX_REPO=file:///pub bash -c 'cat /pub/meetbox_install.sh | bash'" /tmp/o < <(sleep 6; echo yes; sleep 25) >/dev/null; grep -q "MeetBox is ready" /tmp/o; [ -e /home/me/Desktop/meetbox.desktop ]; grep -q '^MB_HOST=127.0.0.1$' $H/.env; say "through a pipe, the yes typed on the screen: installed and started"
+script -qec "sudo -u me -H env MEETBOX_REPO=file:///pub bash -c 'cat /pub/meetbox_install.sh | bash'" /tmp/o < <(sleep 6; echo yes; sleep 14) >/dev/null; grep -q "MeetBox is ready" /tmp/o; [ -e /home/me/Desktop/meetbox.desktop ]; grep -q '^MB_HOST=127.0.0.1$' $H/.env; say "through a pipe, the yes typed on the screen: installed and started"
 N=$(grep -c '^docker build --progress' $S/calls); run --yes; grep -q "up to date" /tmp/o; grep -q "already running" /tmp/o; [ $(grep -c '^docker build --progress' $S/calls) = $((N + 1)) ]; not grep -q '^apt-get.*install' <(tail -40 $S/calls); say "again on a finished box: only the app is looked at again, it stays on"
 u $H/scripts/meetbox status >/tmp/o; not grep -q "permission" /tmp/o; say "the command meetbox works without signing in again"
 down; echo two >> README.md; git add -A; c . two; mkdir $H/data/meetings; echo mine > $H/data/meetings/x; chown -R root $H/data; run --yes; grep -q "Brought up to date" /tmp/o; grep -q two $H/README.md; [ "$(cat $H/data/meetings/x)" = mine ]; say "an update keeps the meetings"
@@ -36,5 +36,8 @@ down; rm -rf $H; u git init -q -b main $H; u git -C $H fetch -q --depth 1 file:/
 u bash -c "cd $H && echo mine >> README.md"; run --yes; grep -q "work of your own" /tmp/o; tail -1 $H/README.md | grep -q mine; u bash -c "cd $H && git add -A && git -c user.name=t -c user.email=t@t commit -q -m mine"; run --yes; tail -1 $H/README.md | grep -q mine; say "work of one's own stays"
 rm -rf $H; mkdir $H; echo x > $H/x; chown -R me $H; no --yes; grep -q "something else" /tmp/o; [ -e $H/x ]; say "a folder that is not MeetBox stays"
 rm -rf $H; touch $S/nobuild; rm $S/meetbox-*; no --yes; grep -q "could not be built" /tmp/o; rm $S/nobuild; run --yes; say "after a build that failed: goes on"
+# a box with this setup: Docker from docker.com, NVIDIA's source switched off, its part for Docker and the right missing
+down; echo '#deb https://repo.download.nvidia.com/jetson/common r36.4 main' > /etc/apt/sources.list.d/nvidia-l4t-apt-source.list; rm /usr/local/bin/nvidia-ctk $S/runtime; touch $S/docker-ce; gpasswd -d me docker >/dev/null; : > $S/calls
+run --yes; grep -q "Installing: nvidia-container\\." /tmp/o; [ -e $S/runtime ]; grep -q "MeetBox is ready" /tmp/o; not grep -q "docker.io" $S/calls; grep -q '^#deb' /etc/apt/sources.list.d/nvidia-l4t-apt-source.list; not [ -e /etc/apt/sources.list.d/meetbox-nvidia.list ]; say "NVIDIA's source switched off: its part is installed, the source stays off"
 echo '# R35 (release), REVISION: 4.1' > /etc/nv_tegra_release; no --yes; grep -q "JetPack 6.2" /tmp/o; say "an older JetPack: stops at once"
 echo OK
