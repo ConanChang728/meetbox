@@ -1,0 +1,133 @@
+{
+ "model": "live",
+ "rows": [
+  {
+   "id": 1,
+   "to": "en",
+   "from": "おはようございます。今日の現場会議を始めます。",
+   "out": "Good morning. Let's begin today's site meeting.",
+   "warn": "",
+   "seconds": 0.78
+  },
+  {
+   "id": 2,
+   "to": "en",
+   "from": "昨日の夜勤で、ポンプP-304の点検が終わりました。",
+   "out": "Inspection of pump P-304 was completed at the night shift yesterday.",
+   "warn": "",
+   "seconds": 1.0
+  },
+  {
+   "id": 3,
+   "to": "en",
+   "from": "シールを交換するまで、ポンプP-304を起動しないでください。",
+   "out": "Do not start pump P-304 until the seal is changed.",
+   "warn": "",
+   "seconds": 0.89
+  },
+  {
+   "id": 4,
+   "to": "en",
+   "from": "午後2時から4時まで、2番エリアに入らないでください。",
+   "out": "Do not enter Area 2 from 2 p.m. to 4 p.m.",
+   "warn": "",
+   "seconds": 1.03
+  },
+  {
+   "id": 5,
+   "to": "en",
+   "from": "クレーンの能力は25トンで、今日の荷物は18トンです。",
+   "out": "The crane's capacity is 25 tons, and today's cargo is 18 tons.",
+   "warn": "",
+   "seconds": 1.13
+  },
+  {
+   "id": 6,
+   "to": "en",
+   "from": "作業員は45人必要ですが、今は38人しかいません。",
+   "out": "45 workers are needed, but there are currently only 38.",
+   "warn": "",
+   "seconds": 0.88
+  },
+  {
+   "id": 7,
+   "to": "en",
+   "from": "バルブV-117が漏れています。圧力は6.5バールに下がりました。",
+   "out": "Valve V-117 is leaking. The pressure has dropped to 6.5 bar.",
+   "warn": "",
+   "seconds": 1.19
+  },
+  {
+   "id": 8,
+   "to": "en",
+   "from": "作業許可証がないので、溶接を始めてはいけません。",
+   "out": "No welding shall be started without a work permit.",
+   "warn": "",
+   "seconds": 0.63
+  },
+  {
+   "id": 9,
+   "to": "en",
+   "from": "発電機は一日に350リットルの軽油が必要です。",
+   "out": "The generator requires 350 liters of light oil per day.",
+   "warn": "",
+   "seconds": 0.85
+  },
+  {
+   "id": 10,
+   "to": "en",
+   "from": "変圧器の温度は87度で、限界を超えています。",
+   "out": "The transformer temperature is 87 degrees, and the limit has been exceeded.",
+   "warn": "",
+   "seconds": 0.93
+  },
+  {
+   "id": 11,
+   "to": "en",
+   "from": "Inspection reportを12月28日までにownerに送ってください。",
+   "out": "Please send the inspection report to the owner by December 28.",
+   "warn": "",
+   "seconds": 0.83
+  },
+  {
+   "id": 11,
+   "to": "ja",
+   "from": "Inspection reportを12月28日までにownerに送ってください。",
+   "out": "点検報告書は12月28日までにオーナーに送ってくださいです。",
+   "warn": "",
+   "seconds": 1.34
+  },
+  {
+   "id": 12,
+   "to": "en",
+   "from": "このchange orderはまだapproveされていないので、施工しないでください。",
+   "out": "This change order has not been approved, so do not proceed with the work.",
+   "warn": "",
+   "seconds": 0.94
+  },
+  {
+   "id": 12,
+   "to": "ja",
+   "from": "このchange orderはまだapproveされていないので、施工しないでください。",
+   "out": "この変更依頼はまだ承認されていないため、施工しないでください。",
+   "warn": "",
+   "seconds": 1.11
+  },
+  {
+   "id": 13,
+   "to": "en",
+   "from": "コンクリートの打設は金曜日に延期します。",
+   "out": "Concrete pouring is postponed to Friday.",
+   "warn": "",
+   "seconds": 0.5
+  },
+  {
+   "id": 14,
+   "to": "en",
+   "from": "会議は以上です。明日の朝7時に集まりましょう。",
+   "out": "The meeting is concluded. Let's gather at 7 a.m. tomorrow.",
+   "warn": "",
+   "seconds": 0.97
+  }
+ ]
+}

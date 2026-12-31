@@ -1,0 +1,47 @@
+# The web app and two model servers on the graphics chip (about 6 GB together).
+# Do not run them together with NVS: "docker compose stop" frees everything.
+name: meetbox
+x-llama: &llama
+  image: meetbox-llama:v1.2.0
+  build: ./llm
+  runtime: nvidia
+  network_mode: host
+  restart: unless-stopped
+  volumes: ["./models:/m:ro"]
+services:
+  speech:   # sound to text
+    <<: *llama
+    command: --host 127.0.0.1 --port 8092 -ngl 99 -np 1 --cache-ram 0 -c 2048 --alias speech -m /m/gpu/Qwen3-ASR-0.6B-Q8_0.gguf --mmproj /m/gpu/mmproj-Qwen3-ASR-0.6B-BF16.gguf
+    healthcheck: {test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8092 && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q ok <&3"], interval: 10s, start_period: 90s, start_interval: 2s}
+  translate:   # text to the other language
+    <<: *llama
+    command: --host 127.0.0.1 --port 8091 --models-preset /models.ini --models-dir /added --models-max 1   # one model in memory, chosen on the page
+    volumes: ["./models:/m:ro", "./llm/models.ini:/models.ini:ro", "./models/added:/added:ro"]
+    healthcheck: {test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8091 && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q ok <&3"], interval: 10s, start_period: 90s, start_interval: 2s}
+  face:   # faces in the camera picture, on the DLA only. The app also works without it
+    image: meetbox-face:v2
+    init: true   # else it does not hear "stop", and turning off takes a minute
+    build: ./face
+    runtime: nvidia
+    network_mode: host   # listens on 127.0.0.1:8093 only
+    restart: unless-stopped
+    volumes: ["/usr/lib/aarch64-linux-gnu/nvidia:/hostnv:ro"]
+  app:
+    build: {context: ., target: app}
+    network_mode: host
+    depends_on: {speech: {condition: service_healthy, required: false}, translate: {condition: service_healthy, required: false}}
+    command: python -m app.serve   # on MB_HOST and on http://localhost:8090
+    restart: unless-stopped
+    device_cgroup_rules: ["c 116:* rwm", "c 81:* rw"]   # sound cards and USB cameras, also plugged in later
+    env_file: .env
+    volumes: ["./data:/srv/data", "./models:/srv/models", "/dev/snd:/dev/snd", "/dev:/hostdev:ro", "/etc/localtime:/etc/localtime:ro",
+      "${MB_SAVED_DIR:-${HOME}/Documents/MeetBox}:/srv/saved", "/media/${USER:-ubuntu}:/plug/media:rslave", "/mnt:/plug/mnt:rslave",
+      "${MB_LED:-/dev/null}:/srv/led", "${MB_LED_WIFI:-/dev/null}:/srv/led-wifi"]   # saved meetings: on the box, USB disks, network drives. rslave: also what is plugged in later. led: the two lights of the box that Settings > Device switches
+    environment: {MB_SAVED: /srv/saved}
+  # docker compose run --rm dev <command>
+  dev:
+    profiles: ["dev"]
+    build: {context: ., target: dev}
+    network_mode: host
+    volumes: ["./models:/srv/models:ro", "./bench:/srv/bench"]
+    command: python -m pytest -q tests

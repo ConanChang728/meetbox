@@ -1,0 +1,471 @@
+{
+ "mode": "whisper-large",
+ "cpu_rtf": 3.6977608384313427,
+ "rows": [
+  {
+   "id": 1,
+   "cond": "clean",
+   "lang": "en",
+   "text": "Good morning, let's start the daily site meeting.",
+   "keys": {}
+  },
+  {
+   "id": 2,
+   "cond": "clean",
+   "lang": "zh",
+   "text": "昨天夜班晚成了3号泵的检查,泵的编号是P304。",
+   "keys": {
+    "P304": true
+   }
+  },
+  {
+   "id": 3,
+   "cond": "clean",
+   "lang": "mix",
+   "text": "这个File Fee 已经关闭了,等Manager批准才能打开。",
+   "keys": {
+    "valve": false,
+    "manager": true
+   }
+  },
+  {
+   "id": 4,
+   "cond": "clean",
+   "lang": "en",
+   "text": "Do not start pump P304 until the seal is changed.",
+   "keys": {
+    "P304": true,
+    "not": true
+   }
+  },
+  {
+   "id": 5,
+   "cond": "clean",
+   "lang": "zh",
+   "text": "2号区域下午2点到4点不要进入,又吊装作业。",
+   "keys": {
+    "2": true,
+    "4": true,
+    "不要": true
+   }
+  },
+  {
+   "id": 6,
+   "cond": "clean",
+   "lang": "en",
+   "text": "The crane capacity is 25 tons and the load today is 18 tons.",
+   "keys": {
+    "25": true,
+    "18": true
+   }
+  },
+  {
+   "id": 7,
+   "cond": "clean",
+   "lang": "mix",
+   "text": "明天的SKET如有变化,Concrete跳推迟到星期五。",
+   "keys": {
+    "schedule": false,
+    "concrete": true
+   }
+  },
+  {
+   "id": 8,
+   "cond": "clean",
+   "lang": "zh",
+   "text": "我们需要45个工人,现在只有38个。",
+   "keys": {
+    "45": true,
+    "38": true
+   }
+  },
+  {
+   "id": 9,
+   "cond": "clean",
+   "lang": "en",
+   "text": "Valve V117 is leaking. Pressure dropped to 6.5 bar.",
+   "keys": {
+    "V117": true,
+    "6.5": true
+   }
+  },
+  {
+   "id": 10,
+   "cond": "clean",
+   "lang": "zh",
+   "text": "沒有工作許可證,不能開始焊接",
+   "keys": {
+    "不能": true
+   }
+  },
+  {
+   "id": 11,
+   "cond": "clean",
+   "lang": "mix",
+   "text": "请把Inspection Report在12月28号之前发给Owner。",
+   "keys": {
+    "inspectionreport": true,
+    "28": true,
+    "owner": true
+   }
+  },
+  {
+   "id": 12,
+   "cond": "clean",
+   "lang": "en",
+   "text": "The generator needs 350 liters of diesel per day.",
+   "keys": {
+    "350": true
+   }
+  },
+  {
+   "id": 13,
+   "cond": "clean",
+   "lang": "zh",
+   "text": "变压器T201的温度是87度,超过了限制。",
+   "keys": {
+    "T201": true,
+    "87": true
+   }
+  },
+  {
+   "id": 14,
+   "cond": "clean",
+   "lang": "mix",
+   "text": "这个Chain Order还没有Proof,请先不要施工。",
+   "keys": {
+    "changeorder": false,
+    "approve": false,
+    "不要": true
+   }
+  },
+  {
+   "id": 15,
+   "cond": "clean",
+   "lang": "en",
+   "text": "Mr. Lee will send the updated drawing before 5 o'clock.",
+   "keys": {
+    "drawing": true
+   }
+  },
+  {
+   "id": 16,
+   "cond": "clean",
+   "lang": "zh",
+   "text": "会议结束 谢谢大家 明天早上7点见",
+   "keys": {
+    "7": true
+   }
+  },
+  {
+   "id": 1,
+   "cond": "snr10",
+   "lang": "en",
+   "text": "Good morning, let's start the daily site meeting.",
+   "keys": {}
+  },
+  {
+   "id": 2,
+   "cond": "snr10",
+   "lang": "zh",
+   "text": "昨天夜班完,成了3号泵的检查,泵的编号是P304。",
+   "keys": {
+    "P304": true
+   }
+  },
+  {
+   "id": 3,
+   "cond": "snr10",
+   "lang": "mix",
+   "text": "这个Valvee已经关闭了等Manager批准才能打开",
+   "keys": {
+    "valve": true,
+    "manager": true
+   }
+  },
+  {
+   "id": 4,
+   "cond": "snr10",
+   "lang": "en",
+   "text": "Do not start pump P304 until the seal is changed.",
+   "keys": {
+    "P304": true,
+    "not": true
+   }
+  },
+  {
+   "id": 5,
+   "cond": "snr10",
+   "lang": "zh",
+   "text": "2号区域下午2点到4点不要进入,就吊装作业。",
+   "keys": {
+    "2": true,
+    "4": true,
+    "不要": true
+   }
+  },
+  {
+   "id": 6,
+   "cond": "snr10",
+   "lang": "en",
+   "text": "The crane capacity is 25 tons and the load today is 18 tons.",
+   "keys": {
+    "25": true,
+    "18": true
+   }
+  },
+  {
+   "id": 7,
+   "cond": "snr10",
+   "lang": "mix",
+   "text": "明天的SKET如有变化,PUNKREETYAL推迟到星期五",
+   "keys": {
+    "schedule": false,
+    "concrete": false
+   }
+  },
+  {
+   "id": 8,
+   "cond": "snr10",
+   "lang": "zh",
+   "text": "我们需要45个工人,现在只有38个",
+   "keys": {
+    "45": true,
+    "38": true
+   }
+  },
+  {
+   "id": 9,
+   "cond": "snr10",
+   "lang": "en",
+   "text": "Valve V117 is leaking, pressure drop to 6.5 bar.",
+   "keys": {
+    "V117": true,
+    "6.5": true
+   }
+  },
+  {
+   "id": 10,
+   "cond": "snr10",
+   "lang": "zh",
+   "text": "沒有工作許可證,不能開始焊接",
+   "keys": {
+    "不能": true
+   }
+  },
+  {
+   "id": 11,
+   "cond": "snr10",
+   "lang": "mix",
+   "text": "情感inspection report在12月28日之前發給歐美",
+   "keys": {
+    "inspectionreport": true,
+    "28": true,
+    "owner": false
+   }
+  },
+  {
+   "id": 12,
+   "cond": "snr10",
+   "lang": "en",
+   "text": "The generator needs 350 liters of diesel per day.",
+   "keys": {
+    "350": true
+   }
+  },
+  {
+   "id": 13,
+   "cond": "snr10",
+   "lang": "zh",
+   "text": "电压器T201的温度至87度,超过了限制。",
+   "keys": {
+    "T201": true,
+    "87": true
+   }
+  },
+  {
+   "id": 14,
+   "cond": "snr10",
+   "lang": "mix",
+   "text": "这个秤我的还没有付,请先不要施工。",
+   "keys": {
+    "changeorder": false,
+    "approve": false,
+    "不要": true
+   }
+  },
+  {
+   "id": 15,
+   "cond": "snr10",
+   "lang": "en",
+   "text": "Mr. Lee will send the updated drawing before 5 o'clock.",
+   "keys": {
+    "drawing": true
+   }
+  },
+  {
+   "id": 16,
+   "cond": "snr10",
+   "lang": "zh",
+   "text": "会议结束,谢谢大家,明天早上7点见。",
+   "keys": {
+    "7": true
+   }
+  },
+  {
+   "id": 1,
+   "cond": "snr0",
+   "lang": "en",
+   "text": "Good morning, let's start the daily sighting.",
+   "keys": {}
+  },
+  {
+   "id": 2,
+   "cond": "snr0",
+   "lang": "zh",
+   "text": "接近岳邦阳 乘用3号泵的检查 泵的编号是1304",
+   "keys": {
+    "P304": false
+   }
+  },
+  {
+   "id": 3,
+   "cond": "snr0",
+   "lang": "mix",
+   "text": "这个Valby 新关闭了,动满了支批准才能打开",
+   "keys": {
+    "valve": false,
+    "manager": false
+   }
+  },
+  {
+   "id": 4,
+   "cond": "snr0",
+   "lang": "en",
+   "text": "Do not start pump P304 until the seal is changed.",
+   "keys": {
+    "P304": true,
+    "not": true
+   }
+  },
+  {
+   "id": 5,
+   "cond": "snr0",
+   "lang": "zh",
+   "text": "2号区域下午2点到4点不要进入,就吊庄作业",
+   "keys": {
+    "2": true,
+    "4": true,
+    "不要": true
+   }
+  },
+  {
+   "id": 6,
+   "cond": "snr0",
+   "lang": "en",
+   "text": "The crane capacity is 25 tons and the load today is 18 tons.",
+   "keys": {
+    "25": true,
+    "18": true
+   }
+  },
+  {
+   "id": 7,
+   "cond": "snr0",
+   "lang": "mix",
+   "text": "明天的SKAD子女变化,Hungry到推迟到星期五",
+   "keys": {
+    "schedule": false,
+    "concrete": false
+   }
+  },
+  {
+   "id": 8,
+   "cond": "snr0",
+   "lang": "zh",
+   "text": "我们需要40一个工人现在值38个",
+   "keys": {
+    "45": false,
+    "38": true
+   }
+  },
+  {
+   "id": 9,
+   "cond": "snr0",
+   "lang": "en",
+   "text": "BALPB-117 is looking, pressure drop to 6.5 bar.",
+   "keys": {
+    "V117": false,
+    "6.5": true
+   }
+  },
+  {
+   "id": 10,
+   "cond": "snr0",
+   "lang": "zh",
+   "text": "沒有工作時刻證,不能開始換車",
+   "keys": {
+    "不能": true
+   }
+  },
+  {
+   "id": 11,
+   "cond": "snr0",
+   "lang": "mix",
+   "text": "請您撤程就坐在12月28號之前,方便您",
+   "keys": {
+    "inspectionreport": false,
+    "28": true,
+    "owner": false
+   }
+  },
+  {
+   "id": 12,
+   "cond": "snr0",
+   "lang": "en",
+   "text": "The generator needs 350 litres of diesel per day.",
+   "keys": {
+    "350": true
+   }
+  },
+  {
+   "id": 13,
+   "cond": "snr0",
+   "lang": "zh",
+   "text": "電壓器201的溫度是87度,超過了限制",
+   "keys": {
+    "T201": false,
+    "87": true
+   }
+  },
+  {
+   "id": 14,
+   "cond": "snr0",
+   "lang": "mix",
+   "text": "这个车不论海平有数,请先不要出动。",
+   "keys": {
+    "changeorder": false,
+    "approve": false,
+    "不要": true
+   }
+  },
+  {
+   "id": 15,
+   "cond": "snr0",
+   "lang": "en",
+   "text": "Mr Lee will send the updated drone before 5 o'clock.",
+   "keys": {
+    "drawing": false
+   }
+  },
+  {
+   "id": 16,
+   "cond": "snr0",
+   "lang": "zh",
+   "text": "会议结束 谢谢大家明天早上七点正午",
+   "keys": {
+    "7": true
+   }
+  }
+ ]
+}

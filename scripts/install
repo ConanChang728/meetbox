@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+"""Puts MeetBox on this box from nothing: AI models, NVIDIA's parts and all images. Again = it goes on where it stopped.
+  scripts/install             asks once for your yes to NVIDIA's licence, then does everything. About an hour, or two on a slow connection
+  scripts/install --yes       you have read NVIDIA's licence and accept it: no question
+  scripts/install --all       every device on the network may open MeetBox. It has no password! Else only this box
+  scripts/install --check     only looks whether this box can do it, changes nothing
+  scripts/install --models    only the AI models (scripts/get-models)
+Each part comes from its own maker, fixed by its checksum; the list is install.json. Nothing needs sudo."""
+import hashlib, json, os, pathlib, re, shutil, subprocess, sys, threading, time
+DIR = pathlib.Path(__file__).resolve().parent.parent; os.chdir(DIR); LIST = json.loads((DIR / "install.json").read_text()); ARGS = set(sys.argv[1:]); TTY = sys.stdout.isatty()
+TEST = os.environ.get("MB_TEST_ROOT", "")   # tests/install_check.py: a pretend box
+GB = 1e9; NVS = r"^(frigate$|nvs-)"
+
+
+def stop(text): print(("\n" if TTY else "") + "STOPPED: " + text, flush=True); sys.exit(1)
+def out(*cmd):
+    try: r = subprocess.run(cmd, capture_output=True, text=True)
+    except OSError: return None
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+class Far:
+    """How far: "@ 42 text" for a program that reads it, one line that changes for a person."""
+    def __init__(self, steps): self.w, self.k, self.last = steps, -1, None
+    def step(self, text): self.k += 1; self.text = text; self(0)
+    def __call__(self, part, more=""):
+        p = int(100 * (sum(self.w[:self.k]) + self.w[self.k] * min(1, part)) / sum(self.w)); s = self.text + (f": {more}" if more else "")
+        if (p, s) == self.last or (not TTY and self.last and p == self.last[0] and self.text == self.last[2]): return
+        self.last = (p, s) if TTY else (p, s, self.text); print(f"\r{p:3} %  {s:<60.60}" if TTY else f"@ {p} {s}", end="" if TTY else "\n", flush=True)
+
+
+def there(image): return out("docker", "image", "inspect", "--format", "x", image) is not None
+def right(f): p = DIR / f["path"]; return p.is_file() and p.stat().st_size == f["size"]
+
+
+def check(build=True):
+    """Everything that would make it fail after an hour, said at the start."""
+    bad = []
+    try: tegra = open(TEST + "/etc/nv_tegra_release").read()
+    except OSError: tegra = ""
+    if not re.match(r"# R36 .*REVISION: [4-9]", tegra): bad.append("This needs an NVIDIA Jetson Orin with JetPack 6.2.")
+    mem = {k: int(v) / 1e6 for k, v in re.findall(r"(\w+): +(\d+) kB", open(TEST + "/proc/meminfo").read())}
+    if mem["MemTotal"] < 14: bad.append(f"This needs a box with 16 GB of memory. This one has {mem['MemTotal']:.0f} GB.")
+    if out("docker", "info", "--format", "{{.ServerVersion}}") is None: bad.append("Docker is not there, or this user may not use it. Install it, add yourself to its group (sudo usermod -aG docker $USER), and sign in again."); return bad
+    if "nvidia" not in (out("docker", "info", "--format", "{{json .Runtimes}}") or ""): bad.append("Docker does not know the graphics chip. Install nvidia-container-toolkit, then: sudo nvidia-ctk runtime configure --runtime=docker && sudo systemctl restart docker")
+    for n, c in (("docker compose", "compose"), ("docker buildx", "buildx")):
+        if out("docker", c, "version") is None: bad.append(f"{n} is missing.")
+    if re.search(NVS, out("docker", "ps", "--format", "{{.Names}}") or "", re.M): bad.append("NVS is running, and the memory is not enough for both. Turn it off first: nvs off")
+    elif build and mem["MemAvailable"] < 8: bad.append(f"Only {mem['MemAvailable']:.0f} GB of memory is free; building needs about 8. Close other programs.")
+    need = LIST["disk"] - sum(f["size"] for f in LIST["files"] if right(f)) / GB - (20 if there(LIST["pull"][0]["tag"]) else 0)
+    for d in {os.stat(p).st_dev: p for p in (DIR, out("docker", "info", "--format", "{{.DockerRootDir}}") or "/") if os.path.isdir(p)}.values():
+        free = shutil.disk_usage(d).free / GB
+        if free < need: bad.append(f"{need:.0f} GB must be free on the disk with {d}. There are {free:.0f} GB.")
+    return bad
+
+
+def sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        while c := f.read(1 << 22): h.update(c)
+    return h.hexdigest()
+
+
+def models(far):
+    total, done = sum(f["size"] for f in LIST["files"]), 0
+    for f in LIST["files"]:
+        to = DIR / f["path"]; tmp = to.with_name(to.name + ".part"); to.parent.mkdir(parents=True, exist_ok=True)
+        if not (right(f) and sha(to) == f["sha256"]):
+            for go in range(5):
+                if tmp.exists() and tmp.stat().st_size > f["size"]: tmp.unlink()
+                if not tmp.exists() or tmp.stat().st_size < f["size"]:
+                    p = subprocess.Popen(["curl", "-fsSL", "-C", "-", "--connect-timeout", "30", "--speed-limit", "1000", "--speed-time", "60", "-o", str(tmp), f["url"]], stderr=subprocess.PIPE, text=True)
+                    while p.poll() is None: far((done + (tmp.stat().st_size if tmp.exists() else 0)) / total, f"{(done + (tmp.stat().st_size if tmp.exists() else 0)) / GB:.1f} of {total / GB:.1f} GB"); time.sleep(.5)
+                    why = p.stderr.read().strip()
+                    if p.returncode: time.sleep(0 if TEST else 5 * go); continue
+                if sha(tmp) == f["sha256"]: tmp.replace(to); break
+                tmp.unlink(); why = "it was not the expected file"
+            else: stop(f"{to.name} could not be loaded: {why}. Run it again: it goes on where it was.")
+        done += f["size"]
+    far(1)
+
+
+def pull(far):
+    """docker says no bytes here: the space it fills tells how far."""
+    x = LIST["pull"][0]; root = out("docker", "info", "--format", "{{.DockerRootDir}}") or "/"; root = root if os.path.isdir(root) else "/"
+    if out("docker", "image", "inspect", "--format", "x", x["image"]) is None:
+        for go in range(5):
+            used = shutil.disk_usage(root).used; p = subprocess.Popen(["docker", "pull", "-q", x["image"]], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+            while p.poll() is None: far(min(.99, (shutil.disk_usage(root).used - used) / 21e9)); time.sleep(.5)
+            if not p.returncode: break
+            why = p.stderr.read().strip()[-300:]; time.sleep(0 if TEST else 5 * go)
+        else: stop(f"NVIDIA's image could not be loaded: {why}. Run it again: it goes on where it was.")
+    if not there(x["tag"]): out("docker", "tag", x["image"], x["tag"])
+    far(1)
+
+
+def build(x, far):
+    """The compiler counts its files ([12/345]); before that, the clock against our own box."""
+    log = DIR / "data/install.log"; log.parent.mkdir(exist_ok=True); t0, n = time.monotonic(), [0, 0]
+    p = subprocess.Popen(["docker", "build", "--progress=plain", "-t", x["image"], *(["--target", x["target"]] if "target" in x else []), x["dir"]], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=os.environ | {"DOCKER_BUILDKIT": "1"})
+    def hear():
+        with open(log, "a") as f:
+            for l in p.stdout:
+                f.write(l); f.flush()
+                if m := re.search(r"^#\d+ [\d.]+ \[(\d+)/(\d+)\]", l): n[:] = int(m[1]), int(m[2])
+    t = threading.Thread(target=hear, daemon=True); t.start()
+    while p.poll() is None: far(.05 + .9 * n[0] / n[1] if n[1] else min(.05 if x["sec"] > 900 else .95, (time.monotonic() - t0) / x["sec"]), f"{n[0]} of {n[1]}" if n[1] else ""); time.sleep(.5)
+    t.join(5)
+    if p.returncode: stop(f"{x['image']} could not be built. See {log}. Run it again: it goes on where it was.")
+    far(1)
+
+
+def settings():
+    """.env, the folders and the icon. A light that this box does not have gets no line, else docker makes a folder of that name."""
+    env = DIR / ".env"
+    if not env.exists():
+        t = (DIR / ".env.example").read_text(); t = re.sub(r"(?m)^MB_HOST=.*", "MB_HOST=" + ("" if "--all" in ARGS else "127.0.0.1"), t)
+        for v, led in (("MB_LED", "sys-led/brightness"), ("MB_LED_WIFI", "wlan-led")):
+            p = os.path.realpath("/sys/class/leds/" + led); t = re.sub(rf"(?m)^{v}=.*\n", f"{v}={p}\n" if os.path.exists(p) else "", t if t.endswith("\n") else t + "\n")
+        env.write_text(t)
+    for d in (DIR / "data", DIR / "models/added", pathlib.Path.home() / "Documents/MeetBox"): d.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["sh", "scripts/install-launcher.sh"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def main():
+    if ARGS - {"--yes", "--all", "--check", "--models"}: print(__doc__); sys.exit(2)
+    if "--models" in ARGS: far = Far([1]); far.step("Loading the AI models"); models(far); print("\nDone" if TTY else "@ 100 Done"); return
+    if os.getuid() == 0: stop("Run it as your normal user, without sudo.")
+    if bad := check(): stop("\n".join(bad))
+    if "--check" in ARGS: print("This box can do it."); return
+    l = LIST["licence"][0]
+    print(f"MeetBox is put together on this box. It loads 11.5 GB and takes about an hour, or two on a slow connection.\nParts of it come from NVIDIA, under NVIDIA's own licence:\n  {l['name']}: {l['url']}", flush=True)
+    if "--yes" not in ARGS:
+        if not sys.stdin.isatty(): stop("Read the licence, then run it with --yes to accept it.")
+        if input("Do you accept it? Type yes: ").strip().lower() not in ("yes", "y"): stop("Nothing was loaded.")
+    empty = re.search(r"Build Cache 0B", out("docker", "system", "df", "--format", "{{.Type}} {{.Size}}") or "")
+    far = Far([700, 900, *(x["sec"] for x in LIST["build"]), 10])
+    far.step("Loading the AI models"); models(far)
+    far.step("Loading NVIDIA's parts"); pull(far)
+    for x in LIST["build"]: far.step(f"Building {x['image'].split(':')[0]}"); build(x, far)
+    far.step("Making the settings"); settings()
+    if empty: out("docker", "builder", "prune", "-af")   # only what this install left
+    far(1); print("\n" * TTY + "MeetBox is installed. Start it with scripts/meetbox start, or with the icon on the desktop.")
+
+
+if __name__ == "__main__":
+    try: main()
+    except KeyboardInterrupt: stop("Run it again: it goes on where it was.")

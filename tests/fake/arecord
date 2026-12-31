@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+"""Pretend microphone for tests/ui.sh: "arecord -l" lists one USB microphone, two when /tmp/mic2 exists; else the test sentences, again and again."""
+import glob, os, sys, time, wave
+if "-l" in sys.argv:
+    print("card 1: Array [Test microphone], device 0: USB Audio [USB Audio]")
+    if os.path.exists("/tmp/mic2"): print("card 2: Second [Second microphone], device 0: USB Audio [USB Audio]")
+    sys.exit()
+b = b""
+for f in sorted(glob.glob("/srv/tests/audio/*.wav")):
+    with wave.open(f) as w: b += w.readframes(w.getnframes()) + bytes(32000)
+n, t = 3200, time.time(); i = k = 0
+while True:
+    sys.stdout.buffer.write(b[i:i + n]); sys.stdout.buffer.flush(); i = i + n if i + n < len(b) else 0; k += 1; time.sleep(max(0, t + k * n / 32000 - time.time()))

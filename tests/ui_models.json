@@ -1,0 +1,12 @@
+{
+ "speech": [
+  {"id": "qwen-0.6b-gpu", "name": "Qwen3-ASR 0.6B, graphics chip", "engine": "http", "url": "http://127.0.0.1:8092", "model": "speech"},
+  {"id": "twin", "name": "Second entry, same model", "engine": "http", "url": "http://127.0.0.1:8092", "model": "speech"},
+  {"id": "none", "name": "Not there", "engine": "http", "url": "http://127.0.0.1:9", "model": "speech"}
+ ],
+ "server": "http://127.0.0.1:8091",
+ "translate": [
+  {"id": "gemma-4-e4b", "name": "Gemma 4 E4B", "url": "http://127.0.0.1:8091", "model": "gemma-4-e4b"},
+  {"id": "twin", "name": "Second entry, same model", "url": "http://127.0.0.1:8091", "model": "gemma-4-e4b"}
+ ]
+}

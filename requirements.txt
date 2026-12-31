@@ -1,0 +1,8 @@
+fastapi==0.168.4
+httpx==0.29.0
+numpy==2.5.3
+opencc-python-reimplemented==0.1.7
+python-multipart==0.0.32
+uvicorn==0.54.0
+websockets==17.4
+sherpa-onnx==2.0.4

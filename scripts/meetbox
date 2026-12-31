@@ -1,0 +1,48 @@
+#!/bin/sh
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox: start it, turn it off, look at it.
+#   meetbox start    start everything (about a minute) and open the page when a screen is there
+#   meetbox off      turn off only MeetBox and give all its memory back. Meetings, settings and models stay
+#   meetbox status   what is running
+#   meetbox open     open the page in the browser of this box
+#   meetbox demo     put the example meeting of this package (demo/demo2) into the list of meetings
+DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; cd "$DIR" || exit 1
+URL=http://localhost:8090; LOG=/tmp/meetbox-$(id -u).log
+say() { echo "$1"; [ -n "$DISPLAY$WAYLAND_DISPLAY" ] && command -v notify-send >/dev/null 2>&1 && notify-send -i "$DIR/static/logo.svg" MeetBox "$1"; return 0; }
+state() { curl -s -m 5 "$URL/api/state"; }
+used() { free -m | awk '/^Mem:/{print $3}'; }
+show() { [ -n "$DISPLAY$WAYLAND_DISPLAY" ] && (setsid xdg-open "$URL" >/dev/null 2>&1 &); return 0; }
+case "${1:-status}" in
+  start)
+    if docker ps --format '{{.Names}}' | grep -qE '^(frigate$|nvs-)'; then say "Not started: NVS is running, and the memory is not enough for both. Turn NVS off first: nvs off"; exit 1; fi
+    if state | grep -q '"app":"meetbox"'; then say "MeetBox is already running."; show; exit 0; fi
+    for f in gemma/gemma-4-E4B-it-Q4_0.gguf gpu/Qwen3-ASR-0.6B-Q8_0.gguf gpu/mmproj-Qwen3-ASR-0.6B-BF16.gguf silero_vad.onnx; do [ -s "models/$f" ] || { say "Not started: the model $f is missing. Run scripts/get-models once, with internet"; exit 1; }; done
+    mkdir -p "$HOME/Documents/MeetBox"  # the folders of saved meetings belong to the user, not to root
+    say "MeetBox is starting. This takes about a minute."
+    docker compose up -d >"$LOG" 2>&1 || { say "MeetBox could not start: see $LOG"; exit 1; }
+    n=0; until state | grep -q '"app":"meetbox"'; do n=$((n + 1)); [ $n -gt 60 ] && { say "MeetBox does not answer: see $LOG"; exit 1; }; sleep 1; done
+    n=0; until curl -s -m 5 http://127.0.0.1:8091/models | grep -q '"value":"loaded"'; do n=$((n + 1)); [ $n -gt 90 ] && break; sleep 1; done  # the translation model
+    say "MeetBox is ready: $URL"; show ;;
+  off)
+    if state | grep -q '"live":{' && ! state | grep -q '"record":0'; then say "Not turned off: a meeting is running. Press Stop on the page first."; exit 1; fi
+    before=$(used)
+    docker compose --profile dev down --remove-orphans -t 60 >"$LOG" 2>&1
+    left=$(for i in meetbox-app meetbox-dev meetbox-face:v2 meetbox-llama:v1.2.0; do docker ps -aq --filter "ancestor=$i"; done | sort -u)  # left over from tests
+    [ -n "$left" ] && docker rm -f $left >>"$LOG" 2>&1
+    # Linux keeps the model files in memory after reading them. Give that back too
+    python3 -I - "$DIR/models" <<'P' 2>>"$LOG"
+import os, pathlib, sys
+for f in pathlib.Path(sys.argv[1]).rglob("*"):
+    if f.is_file() and f.stat().st_size > 1e6:
+        d = os.open(f, os.O_RDONLY); os.posix_fadvise(d, 0, 0, os.POSIX_FADV_DONTNEED); os.close(d)
+P
+    sleep 2
+    if docker ps --format '{{.Names}}' | grep -q '^meetbox-'; then say "Something of MeetBox is still running: see $LOG"; exit 1; fi
+    say "MeetBox is off. Memory in use: $before MB before, $(used) MB now. Start again: meetbox start, or the icon." ;;
+  status)
+    docker compose ps --format '{{.Service}}: {{.Status}}'; [ -n "$(docker compose ps -q)" ] || echo "MeetBox is off."; echo "Memory in use: $(used) MB" ;;
+  open) show ;;
+  demo) [ -s demo/demo2/meeting.json ] || { say "There is no example meeting in this package."; exit 1; }
+    docker compose run --rm -T --no-deps -v "$DIR/demo:/demo:ro" app python -m app.demo import /demo/demo2 ;;
+  *) sed -n '3,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

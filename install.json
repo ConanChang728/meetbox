@@ -1,0 +1,17 @@
+{
+ "about": "What a new box needs and where it comes from. Read by scripts/install, and by the Deck (docs/BUILD-ON-YOUR-BOX.md)",
+ "files": [
+  {"path": "models/gemma/gemma-4-E4B-it-Q4_0.gguf", "size": 4590807392, "sha256": "a555b900214b477d8880e7832e0b8925e139b0159640036b09fe472b6f2097f2", "url": "https://huggingface.co/ggml-org/gemma-4-E4B-it-GGUF/resolve/8903cb408c7df39cde2ed15fac397e6d7be92951/gemma-4-E4B-it-Q4_0.gguf"},
+  {"path": "models/gpu/Qwen3-ASR-0.6B-Q8_0.gguf", "size": 804749536, "sha256": "05c9e10cecb37f6fc0cac0e786195dba82f12c15021f0b8a09473dbf3b6f090d", "url": "https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF/resolve/b98bf4381df3b400b929dcaff0dc83b6dafe221b/Qwen3-ASR-0.6B-Q8_0.gguf"},
+  {"path": "models/gpu/mmproj-Qwen3-ASR-0.6B-BF16.gguf", "size": 378575584, "sha256": "64b9f36d7696ef6bab23c57350b96eaf076b0bfac10e1d431c160f5e0be66407", "url": "https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF/resolve/b98bf4381df3b400b929dcaff0dc83b6dafe221b/mmproj-Qwen3-ASR-0.6B-BF16.gguf"},
+  {"path": "models/silero_vad.onnx", "size": 643854, "sha256": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6", "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx"}
+ ],
+ "pull": [{"image": "nvcr.io/nvidia/l4t-jetpack@sha256:34ccf0f3b63c6da9eee45f2e79de9bf7fdf3beda9abfd72bbf285ae9d40bb673", "tag": "nvcr.io/nvidia/l4t-jetpack:r36.4.0", "size": 5605240077}],
+ "build": [
+  {"image": "meetbox-llama:v1.2.0", "dir": "llm", "sec": 1600},
+  {"image": "meetbox-face:v2", "dir": "face", "sec": 40},
+  {"image": "meetbox-app:latest", "dir": ".", "target": "app", "sec": 60}
+ ],
+ "licence": [{"name": "NVIDIA JetPack", "url": "https://docs.nvidia.com/jetson/jetpack/eula/index.html"}],
+ "disk": 40
+}

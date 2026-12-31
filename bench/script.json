@@ -1,0 +1,147 @@
+[
+ {
+  "id": 1,
+  "lang": "en",
+  "text": "Good morning. Let's start the daily site meeting.",
+  "keys": []
+ },
+ {
+  "id": 2,
+  "lang": "zh",
+  "text": "昨天夜班完成了三号泵的检查，泵的编号是P-304。",
+  "keys": [
+   "P304"
+  ],
+  "say": "昨天夜班完成了三号泵的检查，泵的编号是P三零四。"
+ },
+ {
+  "id": 3,
+  "lang": "mix",
+  "text": "这个valve已经关闭了，等manager批准才能打开。",
+  "keys": [
+   "valve",
+   "manager"
+  ]
+ },
+ {
+  "id": 4,
+  "lang": "en",
+  "text": "Do not start pump P-304 until the seal is changed.",
+  "keys": [
+   "P304",
+   "not"
+  ],
+  "say": "Do not start pump P three zero four until the seal is changed."
+ },
+ {
+  "id": 5,
+  "lang": "zh",
+  "text": "二号区域下午两点到四点不要进入，有吊装作业。",
+  "keys": [
+   "2",
+   "4",
+   "不要"
+  ]
+ },
+ {
+  "id": 6,
+  "lang": "en",
+  "text": "The crane capacity is 25 tons, and the load today is 18 tons.",
+  "keys": [
+   "25",
+   "18"
+  ],
+  "say": "The crane capacity is twenty five tons, and the load today is eighteen tons."
+ },
+ {
+  "id": 7,
+  "lang": "mix",
+  "text": "明天的schedule有变化，concrete要推迟到星期五。",
+  "keys": [
+   "schedule",
+   "concrete"
+  ]
+ },
+ {
+  "id": 8,
+  "lang": "zh",
+  "text": "我们需要四十五个工人，现在只有三十八个。",
+  "keys": [
+   "45",
+   "38"
+  ]
+ },
+ {
+  "id": 9,
+  "lang": "en",
+  "text": "Valve V-117 is leaking. Pressure dropped to 6.5 bar.",
+  "keys": [
+   "V117",
+   "6.5"
+  ],
+  "say": "Valve V one one seven is leaking. Pressure dropped to six point five bar."
+ },
+ {
+  "id": 10,
+  "lang": "zh",
+  "text": "没有工作许可证，不能开始焊接。",
+  "keys": [
+   "不能"
+  ]
+ },
+ {
+  "id": 11,
+  "lang": "mix",
+  "text": "请把inspection report在十二月二十八号之前发给owner。",
+  "keys": [
+   "inspectionreport",
+   "28",
+   "owner"
+  ]
+ },
+ {
+  "id": 12,
+  "lang": "en",
+  "text": "The generator needs 350 liters of diesel per day.",
+  "keys": [
+   "350"
+  ],
+  "say": "The generator needs three hundred and fifty liters of diesel per day."
+ },
+ {
+  "id": 13,
+  "lang": "zh",
+  "text": "变压器T-201的温度是八十七度，超过了限制。",
+  "keys": [
+   "T201",
+   "87"
+  ],
+  "say": "变压器T二零一的温度是八十七度，超过了限制。"
+ },
+ {
+  "id": 14,
+  "lang": "mix",
+  "text": "这个change order还没有approve，请先不要施工。",
+  "keys": [
+   "changeorder",
+   "approve",
+   "不要"
+  ]
+ },
+ {
+  "id": 15,
+  "lang": "en",
+  "text": "Mister Li will send the updated drawing before five o'clock.",
+  "keys": [
+   "drawing"
+  ]
+ },
+ {
+  "id": 16,
+  "lang": "zh",
+  "text": "会议结束，谢谢大家，明天早上七点见。",
+  "keys": [
+   "7"
+  ]
+ }
+]

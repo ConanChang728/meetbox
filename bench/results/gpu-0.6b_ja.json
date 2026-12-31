@@ -1,0 +1,411 @@
+{
+ "mode": "gpu-0.6b",
+ "cpu_rtf": 0.07946689351632688,
+ "rows": [
+  {
+   "id": 1,
+   "cond": "clean",
+   "lang": "ja",
+   "text": "おはようございます。今日の現場会議を始めます。",
+   "keys": {}
+  },
+  {
+   "id": 2,
+   "cond": "clean",
+   "lang": "ja",
+   "text": "昨日の夜勤でポンプ P 三丸四の点検が終わりました。",
+   "keys": {
+    "P304": false
+   }
+  },
+  {
+   "id": 3,
+   "cond": "clean",
+   "lang": "ja",
+   "text": "シールを交換するまでポンプ B三ゼロ四の起動しないでください。",
+   "keys": {
+    "P304": false,
+    "not": true
+   }
+  },
+  {
+   "id": 4,
+   "cond": "clean",
+   "lang": "ja",
+   "text": "午後二時から四時まで二番エリアに入らないでください。",
+   "keys": {
+    "2": true,
+    "4": true,
+    "not": true
+   }
+  },
+  {
+   "id": 5,
+   "cond": "clean",
+   "lang": "ja",
+   "text": "クレーンの能力は二十五トンで、今日の荷物は十八トンです。",
+   "keys": {
+    "25": true,
+    "18": true
+   }
+  },
+  {
+   "id": 6,
+   "cond": "clean",
+   "lang": "ja",
+   "text": "作業員は四十五人必要ですが、今は三十八人しかいません。",
+   "keys": {
+    "45": true,
+    "38": true
+   }
+  },
+  {
+   "id": 7,
+   "cond": "clean",
+   "lang": "ja",
+   "text": "バルブ V一一七が漏れています。圧力は六点五バルに下がりました。",
+   "keys": {
+    "V117": true,
+    "6.5": true
+   }
+  },
+  {
+   "id": 8,
+   "cond": "clean",
+   "lang": "ja",
+   "text": "差別許可証がないので溶接を始めてはいけません。",
+   "keys": {
+    "not": true
+   }
+  },
+  {
+   "id": 9,
+   "cond": "clean",
+   "lang": "ja",
+   "text": "発電機は一日に三百五十リットルの経油が必要です。",
+   "keys": {
+    "350": true
+   }
+  },
+  {
+   "id": 10,
+   "cond": "clean",
+   "lang": "ja",
+   "text": "ヘナ月の温度は八十七度で限界を超えています。",
+   "keys": {
+    "87": true
+   }
+  },
+  {
+   "id": 11,
+   "cond": "clean",
+   "lang": "mix",
+   "text": "インスペクションデポトを十二月二十八日までにオーナーに送ってください。",
+   "keys": {
+    "28": true,
+    "inspectionreport": false,
+    "owner": true
+   }
+  },
+  {
+   "id": 12,
+   "cond": "clean",
+   "lang": "mix",
+   "text": "このチェンジオーダーはまだアップロードされていないので、セーフしないでください。",
+   "keys": {
+    "changeorder": true,
+    "approve": false,
+    "not": true
+   }
+  },
+  {
+   "id": 13,
+   "cond": "clean",
+   "lang": "ja",
+   "text": "コンクリートの打設は金曜日に延期します。",
+   "keys": {
+    "コンクリート": true,
+    "金曜日": true
+   }
+  },
+  {
+   "id": 14,
+   "cond": "clean",
+   "lang": "ja",
+   "text": "会議は以上です。明日の朝七時に集まりましょう。",
+   "keys": {
+    "7": true
+   }
+  },
+  {
+   "id": 1,
+   "cond": "snr10",
+   "lang": "ja",
+   "text": "おはようございます。今日の現場会議を始めます。",
+   "keys": {}
+  },
+  {
+   "id": 2,
+   "cond": "snr10",
+   "lang": "ja",
+   "text": "昨日の夜勤で本部イーサンマルオンの点検が終わりました。",
+   "keys": {
+    "P304": false
+   }
+  },
+  {
+   "id": 3,
+   "cond": "snr10",
+   "lang": "ja",
+   "text": "シールを交換するまで モンク E三ゼロ四の起動しないでください。",
+   "keys": {
+    "P304": false,
+    "not": true
+   }
+  },
+  {
+   "id": 4,
+   "cond": "snr10",
+   "lang": "ja",
+   "text": "午後2時から4時まで2番エリアに限らないでください。",
+   "keys": {
+    "2": true,
+    "4": true,
+    "not": true
+   }
+  },
+  {
+   "id": 5,
+   "cond": "snr10",
+   "lang": "ja",
+   "text": "クレーンの能力は二十五トンで、今日の荷物は十八トンです。",
+   "keys": {
+    "25": true,
+    "18": true
+   }
+  },
+  {
+   "id": 6,
+   "cond": "snr10",
+   "lang": "ja",
+   "text": "作業員は四十五人起業ですが、今は三十八人しかいません。",
+   "keys": {
+    "45": true,
+    "38": true
+   }
+  },
+  {
+   "id": 7,
+   "cond": "snr10",
+   "lang": "ja",
+   "text": "バルブ U一一七が漏れています。圧力は六点五バルに下がりました。",
+   "keys": {
+    "V117": false,
+    "6.5": true
+   }
+  },
+  {
+   "id": 8,
+   "cond": "snr10",
+   "lang": "ja",
+   "text": "作業許可証がないので溶接を始めてはいけません。",
+   "keys": {
+    "not": true
+   }
+  },
+  {
+   "id": 9,
+   "cond": "snr10",
+   "lang": "ja",
+   "text": "発電機は一日に三百五十リットルの経由が必要です。",
+   "keys": {
+    "350": true
+   }
+  },
+  {
+   "id": 10,
+   "cond": "snr10",
+   "lang": "ja",
+   "text": "懐内機の温度は八十七度で限界を超えています。",
+   "keys": {
+    "87": true
+   }
+  },
+  {
+   "id": 11,
+   "cond": "snr10",
+   "lang": "mix",
+   "text": "インストレーションレポートを十二月二十八日までにオーナーに送ってください。",
+   "keys": {
+    "28": true,
+    "inspectionreport": false,
+    "owner": true
+   }
+  },
+  {
+   "id": 12,
+   "cond": "snr10",
+   "lang": "mix",
+   "text": "このチェンジオーダーはまだアップログされていないので、施工しないでください。",
+   "keys": {
+    "changeorder": true,
+    "approve": false,
+    "not": true
+   }
+  },
+  {
+   "id": 13,
+   "cond": "snr10",
+   "lang": "ja",
+   "text": "コンクリートのガスは金曜日に延期します。",
+   "keys": {
+    "コンクリート": true,
+    "金曜日": true
+   }
+  },
+  {
+   "id": 14,
+   "cond": "snr10",
+   "lang": "ja",
+   "text": "会議は以上です。明日の朝七時に集まりましょう。",
+   "keys": {
+    "7": true
+   }
+  },
+  {
+   "id": 1,
+   "cond": "snr0",
+   "lang": "ja",
+   "text": "お早めにございます。今日の現場開業を始めます。",
+   "keys": {}
+  },
+  {
+   "id": 2,
+   "cond": "snr0",
+   "lang": "ja",
+   "text": "昨日の夜勤で本部イーサリアルモンの点検が終わりました。",
+   "keys": {
+    "P304": false
+   }
+  },
+  {
+   "id": 3,
+   "cond": "snr0",
+   "lang": "ja",
+   "text": "シールを交換するまで、ホンフ D 三零の起動しないでください。",
+   "keys": {
+    "P304": false,
+    "not": true
+   }
+  },
+  {
+   "id": 4,
+   "cond": "snr0",
+   "lang": "ja",
+   "text": "午後2時から5時まで、二部エリアに限らないでください。",
+   "keys": {
+    "2": true,
+    "4": false,
+    "not": true
+   }
+  },
+  {
+   "id": 5,
+   "cond": "snr0",
+   "lang": "ja",
+   "text": "船の濃度は二十五度で、今日の荷物は十八度です。",
+   "keys": {
+    "25": true,
+    "18": true
+   }
+  },
+  {
+   "id": 6,
+   "cond": "snr0",
+   "lang": "ja",
+   "text": "他業員は四十五人通業ですが、今は三十八人しかいません。",
+   "keys": {
+    "45": true,
+    "38": true
+   }
+  },
+  {
+   "id": 7,
+   "cond": "snr0",
+   "lang": "ja",
+   "text": "バルブ V一一七が漏れています。圧力は五点五バルブに下がりました。",
+   "keys": {
+    "V117": true,
+    "6.5": false
+   }
+  },
+  {
+   "id": 8,
+   "cond": "snr0",
+   "lang": "ja",
+   "text": "多量許可証がないので溶接を始めてはいけません。",
+   "keys": {
+    "not": true
+   }
+  },
+  {
+   "id": 9,
+   "cond": "snr0",
+   "lang": "ja",
+   "text": "発電機は一日に三か月五十リットルの業務が継続です。",
+   "keys": {
+    "350": false
+   }
+  },
+  {
+   "id": 10,
+   "cond": "snr0",
+   "lang": "ja",
+   "text": "懐中炉の温度が八十七度で限界を超えています。",
+   "keys": {
+    "87": true
+   }
+  },
+  {
+   "id": 11,
+   "cond": "snr0",
+   "lang": "mix",
+   "text": "インストゥクションデポトを十二月二十八日までにオーナーに送ってください。",
+   "keys": {
+    "28": true,
+    "inspectionreport": false,
+    "owner": true
+   }
+  },
+  {
+   "id": 12,
+   "cond": "snr0",
+   "lang": "mix",
+   "text": "このチェンジオーダーはまだグループされていないので、抵抗しないでください。",
+   "keys": {
+    "changeorder": true,
+    "approve": false,
+    "not": true
+   }
+  },
+  {
+   "id": 13,
+   "cond": "snr0",
+   "lang": "ja",
+   "text": "本列の仮設は金曜日に延期します。",
+   "keys": {
+    "コンクリート": false,
+    "金曜日": true
+   }
+  },
+  {
+   "id": 14,
+   "cond": "snr0",
+   "lang": "ja",
+   "text": "はいディマ以上です。明日の朝七時には集まりましょう。",
+   "keys": {
+    "7": true
+   }
+  }
+ ]
+}

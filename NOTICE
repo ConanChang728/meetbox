@@ -1,0 +1,37 @@
+MeetBox
+Copyright (C) 2026 Conan Chang <conan.chang@outlook.com>
+
+MeetBox is licensed under the GNU Affero General Public License v3.0 or later (see LICENSE).
+Copies and changed versions must keep this notice, the copyright lines in each file, and the
+Settings > License page, and must offer their source to users (AGPL-3.0 sections 4, 5 and 13).
+
+Additional permission under GNU AGPL version 3 section 7
+
+If you modify the programs in the folder face/, or any covered work, by linking or
+combining them with the NVIDIA CUDA Toolkit, cuDLA, TensorRT or the NVIDIA driver
+libraries (or a modified version of those libraries), containing parts covered by the
+terms of NVIDIA's licence agreements, the licensors of this Program grant you additional
+permission to convey the resulting work. The Corresponding Source of such a work does not
+have to include the source code of those NVIDIA parts.
+
+This permission is for our code only. It gives nobody a right to pass on NVIDIA's files:
+NVIDIA's own licence agreements decide that.
+
+Third-party parts keep their own licences. The AGPL does not cover them:
+- NVIDIA CUDA, cuDLA, TensorRT, JetPack base image (l4t-jetpack): NVIDIA licence agreements (EULA).
+  Not included in this source; pulled from NVIDIA when the images are built.
+- AI models, not included in this source; downloaded by scripts/get-models or the build:
+  Gemma 4 E4B (Google): Apache-2.0. Qwen3-ASR 0.6B (Alibaba Cloud): Apache-2.0.
+  Silero VAD: MIT, Copyright (c) 2020-present Silero Team. YuNet: MIT, Copyright (c) 2020 Shiqi Yu.
+- llama.cpp: MIT, Copyright (c) 2023-2026 The ggml authors. ONNX Runtime: MIT, Microsoft. go2rtc: MIT, Alexey Khit.
+- sherpa-onnx, OpenCC (opencc-python-reimplemented), python-multipart, opentelemetry-api: Apache-2.0.
+- FastAPI, Pydantic, AnyIO, h11 and others: MIT. NumPy, Starlette, Uvicorn, websockets, HTTPX and others: BSD-3-Clause.
+  certifi: MPL-2.0. Python, typing_extensions: PSF-2.0.
+- FFmpeg (with x264 and x265) and the ALSA tools, from Debian, run as separate programs: GPL-2.0 or later.
+  ALSA library: LGPL-2.1 or later. Debian packages: different free licences.
+- Computer voices in app/check.wav, tests/audio and bench/audio: made with Kokoro (Apache-2.0).
+  Computer voice in bench/audio_ja: made with Open JTalk (Modified BSD) through pyopenjtalk.
+  The voice in that package is HTS Voice "Mei", CC BY 3.0,
+  Copyright (c) 2009-2013 Nagoya Institute of Technology, Department of Computer Science.
+
+The full texts are in the folder licenses/ and in the app under Settings > License.
