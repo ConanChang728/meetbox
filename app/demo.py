@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """A meeting as a folder (meeting.json, audio.wav), to give it to another box.
 
   python -m app.demo export 15 FOLDER      python -m app.demo import FOLDER"""

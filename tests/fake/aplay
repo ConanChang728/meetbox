@@ -1,4 +1,4 @@
 #!/bin/sh
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 # Pretend loudspeaker of the monitor: only writes down when it starts and ends
 echo start >> /tmp/ap; trap 'echo end >> /tmp/ap; exit' TERM; cat > /dev/null; echo end >> /tmp/ap

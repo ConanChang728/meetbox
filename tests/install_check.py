@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """scripts/install on a pretend box: python3 tests/install_check.py (on the box itself, a few seconds). curl and docker are small stand-ins; nothing real is loaded, built or started."""
 import hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 SRC = pathlib.Path(__file__).resolve().parent.parent; T = pathlib.Path(tempfile.mkdtemp()); D = T / "meetbox"; B = T / "bin"; R = T / "root"

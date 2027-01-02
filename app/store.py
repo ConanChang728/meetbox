@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """All meeting data in one SQLite file."""
 import sqlite3, threading, time
 from opencc import OpenCC

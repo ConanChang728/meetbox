@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """The documents of docs/ and bench/ as pages of the app, readable on the box without internet. Only the files in LIST."""
 import html, pathlib, re
 ROOT = pathlib.Path(__file__).parent.parent

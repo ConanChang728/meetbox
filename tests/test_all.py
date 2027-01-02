@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 import shutil, json, os, pathlib, sys, threading, time, wave
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import httpx, numpy as np, pytest
@@ -123,6 +123,7 @@ def client(tmp_path, monkeypatch):
     for f in sp:
         with wave.open(str(f)) as w: x += [np.frombuffer(w.readframes(w.getnframes()), "<i2"), np.zeros(16000, "<i2")]
     with wave.open(str(tmp_path / "in.wav"), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(np.concatenate(x).tobytes())
+    if "MB_DECK" not in os.environ: monkeypatch.setenv("MB_DECK", "http://127.0.0.1:9")  # never the real Deck of this box
     for k, v in {"MB_DATA": tmp_path / "d", "MB_AUDIO": f"file:{tmp_path}/in.wav", "MB_SPEED": "20", "MB_CAMERA": "lavfi:testsrc=size=320x240:rate=25"}.items(): monkeypatch.setenv(k, str(v))
     from app import main
     from fastapi.testclient import TestClient
@@ -665,6 +666,16 @@ def test_health_check(request, monkeypatch):
     main.box.models.speech.text = broken; h = c.post("/api/health").json(); assert h["last"]["checks"][0]["text"] == "No answer (OSError)" and h["count"] == 5 and len(h["bad"]) == 4
 
 
+def test_the_jack_alone_is_never_fine(request, monkeypatch):
+    """The board does not tell if something is plugged into its jack (owner's page said "no microphone" above and "Fine" below, 2027-01-02)."""
+    client.speech = Speech([]); c, d = request.getfixturevalue("client"); from app import health, main
+    def both(): r = c.get("/api/status").json(); return health.Health.microphone(main.box.health)[0], r["mic"], r["jack"]
+    monkeypatch.setattr(main.box, "mic", "plughw:CARD=APE,DEV=0"); assert both() == ("warning", "No USB microphone", True)
+    monkeypatch.setattr(main.box, "mic", "plughw:CARD=Array,DEV=0"); assert both() == ("ok", "plughw:CARD=Array,DEV=0", False)
+    monkeypatch.setattr(main.box, "mic", "auto")
+    for name, want in (("", ("warning", "Not found", False)), ("3.5 mm jack", ("warning", "No USB microphone", True)), ("USB-MIC", ("ok", "USB-MIC", False))): monkeypatch.setattr(main.finder, "show", lambda: {"name": name}); assert both() == want
+
+
 def test_choose_a_microphone(monkeypatch):
     from types import SimpleNamespace as N
     from app import mic
@@ -752,10 +763,12 @@ def test_jump_in_a_recording(tmp_path):
 
 def test_licenses(request):
     c, d = request.getfixturevalue("client"); L = c.get("/api/licenses").json(); T = {x["name"].split()[0]: c.get(f"/api/licenses/{x['id']}").json()["text"] for x in L}
-    assert L[0]["name"] == "MeetBox" and "AFFERO GENERAL PUBLIC LICENSE" in T["MeetBox"] and "Additional permission" in T["MeetBox"]
+    assert L[0]["name"] == "MeetBox" and "Apache License" in T["MeetBox"] and "AFFERO" not in T["MeetBox"].upper()
     assert "ggml authors" in T["llama.cpp"] and "Alibaba" in T["Qwen3"] and "GNU GENERAL PUBLIC LICENSE" in T["FFmpeg"] and "NVIDIA" in T["NVIDIA"] and "Silero" in T["Silero"]
     assert all(len(t) > 200 for n, t in T.items()), [n for n, t in T.items() if len(t) <= 200]
     assert all(x["license"] for x in L) and c.get("/api/licenses/9999").status_code == 404
+    from app import VERSION
+    assert c.get("/api/status").json()["version"] == VERSION and "Conan Chang" in T["MeetBox"] and "WARRANTY" in T["MeetBox"].upper()
 
 
 def test_sound_file_starts_over(tmp_path):
@@ -1199,3 +1212,68 @@ def test_box_lights(tmp_path, monkeypatch):
     W("110"); assert new().on("wifi") is False and l.on("box")  # the box was restarted: the choice is set again
     W("110"); late = Lights(b, again=(.05, .1)); W("110"); time.sleep(.6); assert late.on("wifi") is False  # the box's own start-up came later
     assert l.set("box", False) and l.set("wifi", True) and [(w / x).read_text().strip() for x in ("link", "tx", "rx")] == ["1", "1", "0"] and new().show() == {"box": False, "wifi": True}
+
+
+# ---- the Device page that all apps of the box share
+class FakeDeck:
+    """Answers like the Deck. A light is switched through the app itself, while the call of the app still waits."""
+    def __init__(self, sign=True):
+        import http.server
+        me = self; self.asked = []; self.app = None; self.code = 200
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+            def do(self):
+                b = self.rfile.read(int(self.headers.get("content-length") or 0)); me.asked.append((self.command, self.path, dict((k.lower(), v) for k, v in self.headers.items()), b)); a = {"from": "deck"}
+                if self.path.endswith("/settings"): a = {"name": "box", "ports": [{"name": "LAN 2", "up": True, "ip": "192.168.7.7", "text": "1 Gbit/s"}, {"name": "LAN 1", "up": False, "ip": "", "text": ""}, {"name": "Wi-Fi", "up": True, "ip": "192.168.7.8", "text": "Home, signal 5 %, signal 72 %"}]}
+                if self.path.endswith("/light"): a = me.app.post("/api/light", json=json.loads(b)).json()
+                t = json.dumps(a).encode(); self.send_response(me.code); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(t)))
+                if sign: self.send_header("x-deck", "1")
+                self.end_headers(); self.wfile.write(t)
+            do_GET = do_POST = do
+        self.s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=self.s.serve_forever, daemon=True).start(); self.url = f"http://127.0.0.1:{self.s.server_port}"
+
+
+@pytest.fixture
+def leds(tmp_path, monkeypatch):
+    f, w = tmp_path / "led", tmp_path / "wifi"; f.write_text("1\n"); w.mkdir(); [(w / x).write_text(v) for x, v in (("link", "1"), ("tx", "1"), ("rx", "0"))]
+    monkeypatch.setenv("MB_LIGHT", str(f)); monkeypatch.setenv("MB_LIGHT_WIFI", str(w)); return f
+
+
+def test_device_from_the_deck(request, monkeypatch, leds):
+    d = FakeDeck(); monkeypatch.setenv("MB_DECK", d.url); monkeypatch.setenv("MB_HOST", "100.100.1.2"); client.speech = Speech([]); c, _ = request.getfixturevalue("client"); d.app = c
+    r = c.get("/shared/device/usage?hours=24&ma=1"); assert r.json() == {"from": "deck"} and r.headers["cache-control"] == "no-store" and d.asked[-1][:2] == ("GET", "/shared/device/usage?hours=24&ma=1")
+    for w in ("state", "summary", "alerts", "disks"): assert c.get("/shared/device/" + w).status_code == 200 and d.asked[-1][1] == "/shared/device/" + w
+    n = len(d.asked)  # only the fixed list goes on
+    for p in ("light", "apps", "../api/apps", "%2e%2e/%2e%2e/api/apps", "state/x", ""): assert c.get("/shared/device/" + p).status_code in (404, 405, 422)
+    for b in ({"which": "fan", "on": True}, {"on": True}, {"which": "box"}): assert c.post("/shared/device/light", json=b).status_code == 422
+    assert c.post("/shared/device/light", content='{"which":"box","on":false}', headers={"content-type": "text/plain"}).status_code == 422 and len([a for a in d.asked[n:] if a[1] != "/shared/device/state"]) == 0
+    r = c.post("/shared/device/light", json={"which": "box", "on": False}, headers={"origin": "http://x", "host": "evil"}); h = d.asked[-1][2]
+    assert r.json() == {"box": False, "wifi": True} and leds.read_text().strip() == "0" and h["x-deck"] == "1" and "origin" not in h and h["host"] in d.url
+    d.code = 409; assert c.post("/shared/device/light", json={"which": "box", "on": True}).status_code == 409
+
+
+def test_device_hides_the_network_from_strangers(request, monkeypatch):
+    from app import device
+    d = FakeDeck(); monkeypatch.setenv("MB_DECK", d.url); client.speech = Speech([]); c, _ = request.getfixturevalue("client"); S = lambda: c.get("/shared/device/settings")
+    for host in ("", "0.0.0.0", "192.168.7.7", "box.local"):
+        monkeypatch.setenv("MB_HOST", host); t = S().text; assert "192.168" not in t and "Home" not in t and "signal 5" not in t, host
+        assert S().json()["ports"] == [{"name": "LAN 2", "up": True, "ip": "Connected", "text": "1 Gbit/s"}, {"name": "LAN 1", "up": False, "ip": "", "text": ""}, {"name": "Wi-Fi", "up": True, "ip": "Connected", "text": "signal 72 %"}]
+    for host in ("127.0.0.1", "100.64.0.1", "localhost"): monkeypatch.setenv("MB_HOST", host); assert "192.168.7.8" in S().text and "Home" in S().text, host
+    assert device.hide({"name": "x", "ports": None}) == {"name": "x", "ports": None}
+    from fastapi.testclient import TestClient
+    from app import main
+    monkeypatch.setenv("MB_HOST", ""); assert "192.168.7.8" in TestClient(main.app, client=("127.0.0.1", 5)).get("/shared/device/settings").text  # the screen of the box itself
+
+
+def test_device_without_the_deck(request, monkeypatch, leds, tmp_path):
+    from app import device
+    wrong = FakeDeck(sign=False)  # something else has the port
+    for url in ("http://127.0.0.1:9", wrong.url):
+        s = device.Shared(tmp_path / "x", None, url, every=99); assert s.get("state")[0] == 503 and s.own is None and b"customElements" in s.page()[1]; s.close()
+    d = FakeDeck(); s = device.Shared(tmp_path / "y", None, d.url, every=.05, misses=3); time.sleep(.5); assert s.own is None and not (tmp_path / "y").exists()  # the Deck is there: nothing is measured twice
+    d.s.shutdown(); d.s.server_close(); wait(lambda: s.own); s.close()  # it stays away
+    monkeypatch.setenv("MB_DECK", ""); monkeypatch.setenv("MB_HOST", ""); client.speech = Speech([]); c, dd = request.getfixturevalue("client")
+    for w in ("state", "summary", "usage?hours=1", "alerts", "disks", "settings"): assert c.get("/shared/device/" + w).status_code == 200, w
+    assert c.get("/shared/device/state").json()["running"] == ["MeetBox"] and (dd / "d/device/usage.db").is_file() and c.get("/shared/device/usage?hours=5").status_code == 400
+    assert all(p["ip"] in ("", "Connected") for p in c.get("/shared/device/settings").json()["ports"] or [])
+    assert c.post("/shared/device/light", json={"which": "wifi", "on": False}).json() == {"box": True, "wifi": False} and c.get("/shared/device-page.js").headers["content-type"].startswith("text/javascript")

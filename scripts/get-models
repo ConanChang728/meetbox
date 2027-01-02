@@ -1,4 +1,4 @@
 #!/bin/sh
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 # The four model files MeetBox needs (5.8 GB), once, with internet. The list is in install.json. Each file is checked; files that are there and right are not loaded again.
 exec "$(dirname "$(readlink -f "$0")")/install" --models

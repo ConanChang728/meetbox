@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Cameras: IP cameras on the network and USB cameras on the box. Search and login come from our NVS project (discovery.py, app.py), made smaller.
 
 One small program (go2rtc) opens each camera once and hands the picture to the screen and to the recording; without a viewer the camera is left

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Puts MeetBox on this box from nothing: AI models, NVIDIA's parts and all images. Again = it goes on where it stopped.
   scripts/install             asks once for your yes to NVIDIA's licence, then does everything. About an hour, or two on a slow connection
   scripts/install --yes       you have read NVIDIA's licence and accept it: no question

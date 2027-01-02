@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Meeting box web server. PoC: no login, so use it only on the box's own network."""
 import asyncio, json, os, pathlib, shutil, threading, time, wave
 import numpy as np
@@ -7,9 +7,9 @@ from functools import partial
 from typing import Annotated, Literal
 import websockets
 from fastapi import Body, FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import AfterValidator, BaseModel, Field
-from . import cameras, faces, folders, health, licenses, light, engines, mic, minutes, models, papers, pipeline, usage, speaker
+from . import VERSION, cameras, device, faces, folders, health, licenses, light, engines, mic, minutes, models, papers, pipeline, usage, speaker
 from .recorder import Finish, Recorder, found, hide
 from .store import Locked, Store
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -47,11 +47,11 @@ class Box:
         self.muted = False; self.live = self.rec = self.mid = None; self.t0 = 0; self.socks = set(); self.loop = None; self.lock = asyncio.Lock()
         self.test = None  # (thread, stop) of the microphone test
         self.writer = minutes.Writer(self.store, self.llm, lambda: self.live is not None, self.send)
-        self.usage = usage.Usage(self.store, lambda: self.live is not None, dla=lambda: self.faces.busy); self.health = health.Health(self); self.folders = folders.Folders(self); self.lights = light.Lights(self)
+        self.usage = usage.Usage(self.store, lambda: self.live is not None, dla=lambda: self.faces.busy); self.health = health.Health(self); self.folders = folders.Folders(self); self.lights = light.Lights(self); self.device = device.Shared(self.data / "device", self.lights)
 
     def mic_name(self):
         if self.mic == "auto": return finder.show()["name"]
-        return "test file" if self.mic.startswith("file:") else self.mic
+        return "test file" if self.mic.startswith("file:") else mic.JACK if "CARD=APE" in self.mic else self.mic
 
     def send(self, d):
         if d["type"] == "error" and "health" not in d and (h := getattr(self, "health", None)): h.told(d["text"])
@@ -150,7 +150,7 @@ box: Box = None
 async def life(app):
     global box
     box = Box(); box.loop = asyncio.get_running_loop(); yield
-    box.usage.stop.set(); box.health.stop.set(); box.folders.stop.set(); box.folders.wake.set(); box.lights.stop.set(); player.stop(); box.test_off()
+    box.usage.stop.set(); box.health.stop.set(); box.folders.stop.set(); box.folders.wake.set(); box.lights.stop.set(); box.device.close(); player.stop(); box.test_off()
     if box.live: await asyncio.to_thread(box.stop)
     box.cams.close()
 app = FastAPI(lifespan=life, docs_url=None, redoc_url=None)
@@ -516,13 +516,25 @@ async def try_model(id: str = Body(), said: str = Body("", max_length=1000), lan
 @app.get("/api/status")
 def status():
     d = shutil.disk_usage(box.data)
-    return {"disk_total_gb": round(d.total / 1e9), "disk_used_gb": round(d.used / 1e9), "days_left": int(d.free * .85 / 10.8e9), "speech": box.models.speech.name, "translator": box.models.tr.name, "lights": box.lights.show(), "mic": box.mic_name() or "not found", "camera": ", ".join(c["name"] for c in box.cams.items) or "none yet", "delay": delay(), "queue": box.live.q.qsize() if box.live else 0}
+    return {"version": VERSION, "disk_total_gb": round(d.total / 1e9), "disk_used_gb": round(d.used / 1e9), "days_left": int(d.free * .85 / 10.8e9), "speech": box.models.speech.name, "translator": box.models.tr.name, "mic": "No USB microphone" if (n := box.mic_name()) == mic.JACK else n or "Not found", "jack": n == mic.JACK, "camera": ", ".join(c["name"] for c in box.cams.items) or "none yet", "delay": delay(), "queue": box.live.q.qsize() if box.live else 0}
 
 
 @app.post("/api/light")
 def light_set(which: Literal["box", "wifi"] = Body("box"), on: bool = Body()):
     if not box.lights.set(which, on): raise HTTPException(409, "The light of this box could not be switched")
     return box.lights.show()
+
+
+# The Device page that all apps of the box share (app/device.py)
+def shared(r): return Response(r[1], r[0], {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}, r[2])
+@app.get("/shared/device-page.js")
+def device_page(): return shared(box.device.page())
+@app.get("/shared/device/{what}")
+def device_get(what: Literal[device.GET], r: Request):
+    """Open to every network and without a login: other computers do not get the name of the Wi-Fi and the addresses. The screen of the box does."""
+    return shared(box.device.get(what, r.url.query, device.alone(E("MB_HOST")) or bool(r.client and r.client.host.startswith("127."))))
+@app.post("/shared/device/light")
+def device_light(which: Literal["box", "wifi"] = Body(), on: bool = Body()): return shared(box.device.light(which, on))
 
 
 @app.get("/api/health")

@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Make test sentences with computer voices, clean and with engine noise. Usage: make_audio.py KOKORO_DIR OUT_DIR"""
 import sys,json,os,numpy as np,sherpa_onnx as so,soundfile as sf
 d,out=sys.argv[1:3];os.makedirs(out,exist_ok=True)

@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Plays a recording through the real pipeline (cutter, speech, translation, checks) and scores it. Nothing is saved in the app.
 
   docker compose run --rm -v ./data/testsound:/sound:ro dev python bench/replay.py /sound/voice-2026-12-26.wav --out /tmp/a.json

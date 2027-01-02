@@ -138,7 +138,9 @@ Rules: use your own folder `~/meetbox`, port 8090. Do not change the NVS setup. 
 Settings > Save Folder: where Save makes the folder of a meeting. On the box that is `~/Documents/MeetBox` (another place: `MB_SAVED_DIR` in `.env`). A USB disk appears by itself when the desktop has mounted it. A network drive appears when it is mounted in a folder under `/mnt`; one opened only in the Files window does not.
 
 ## Box LEDs
-Settings > Device > Box LEDs switches the system light and the Wi-Fi light of the box (`MB_LED`, `MB_LED_WIFI` in `.env`, `app/light.py`). The Wi-Fi itself is not touched. The choices also stay when MeetBox is off. After a restart of the box the lights are on until MeetBox starts. By hand: `echo 1 | sudo tee /sys/class/leds/sys-led/brightness`, and `echo 1 | sudo tee /sys/class/leds/wlan-led/link /sys/class/leds/wlan-led/tx`.
+Settings > Device is the same page in all apps of the box. Its figures come from the Deck (https://github.com/ConanChang728/deck). On a box without the Deck, MeetBox measures itself (`app/device.py`, `shared/`).
+
+Settings > Device > LEDs switches the system light and the Wi-Fi light of the box (`MB_LED`, `MB_LED_WIFI` in `.env`, `app/light.py`). The Wi-Fi itself is not touched. The choices also stay when MeetBox is off. After a restart of the box the lights are on until MeetBox starts. By hand: `echo 1 | sudo tee /sys/class/leds/sys-led/brightness`, and `echo 1 | sudo tee /sys/class/leds/wlan-led/link /sys/class/leds/wlan-led/tx`.
 
 ## Remote use, without a screen on the box
 Set `MB_HOST` in `.env` to the box's Tailscale address (`tailscale ip -4`). Then only devices in the same Tailscale network can open `http://<that address>:8090`. Empty = every network, and the page has no login. The microphone is always the one on the box.
@@ -187,6 +189,6 @@ Meetings > open one. **Save** keeps all and locks it, **Save scripts only** dele
 The browser plays sound through the speaker of the computer it runs on. Choosing the speaker on the page needs https; without it, change the speaker in Windows or macOS.
 
 ## Licences
-Copyright (C) 2026 Conan Chang. MeetBox is free software under the **GNU Affero General Public License v3.0 or later** ([LICENSE](LICENSE)). Parts made by others, and an extra permission for NVIDIA's libraries: [NOTICE](NOTICE).
+Copyright (C) 2026 Conan Chang. MeetBox is free software under the **Apache License 2.0** ([LICENSE](LICENSE)), without any warranty. Parts made by others: [NOTICE](NOTICE).
 
 Settings > License lists every part made by others with its text. Add new parts in `app/licenses.py`. Recordings are never in git.

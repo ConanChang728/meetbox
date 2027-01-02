@@ -1,5 +1,5 @@
 #!/bin/sh
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 # The command "meetbox" and the MeetBox icon on the desktop and in the app menu. Run once as the desktop user. Undo: scripts/install-launcher.sh remove
 set -e
 DIR="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; A="$HOME/.local/share/applications"; D="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"

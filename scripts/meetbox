@@ -1,5 +1,5 @@
 #!/bin/sh
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 # MeetBox: start it, turn it off, look at it.
 #   meetbox start    start everything (about a minute) and open the page when a screen is there
 #   meetbox off      turn off only MeetBox and give all its memory back. Meetings, settings and models stay

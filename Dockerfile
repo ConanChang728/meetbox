@@ -6,6 +6,7 @@ WORKDIR /srv
 COPY requirements.txt requirements.lock ./
 RUN pip install --no-cache-dir -r requirements.txt -c requirements.lock
 COPY app app
+COPY shared shared
 COPY static static
 COPY models.json .
 COPY licenses licenses

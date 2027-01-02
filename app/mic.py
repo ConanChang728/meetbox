@@ -1,7 +1,8 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Finds the microphone by itself, as the box's own Sound settings do. A USB microphone goes first, then the 3.5 mm jack."""
 import glob, os, re, subprocess, time
 from . import pipeline
+JACK = "3.5 mm jack"  # always in the list: the board does not tell whether something is plugged in
 LOOK = 3  # seconds between two looks for a better microphone
 
 
@@ -14,7 +15,7 @@ def cards():
         d = f"plughw:CARD={i},DEV={dev}"
         if "USB" in kind: usb.append((d, 1, name))
         elif i == "APE":
-            if dev == "0": jack.append((d, 2, "3.5 mm jack"))  # gives no sound in mono; the other 19 are not connected to anything
+            if dev == "0": jack.append((d, 2, JACK))  # gives no sound in mono; the other 19 are not connected to anything
         else: rest.append((d, 1, name))
     return usb + rest + jack
 
@@ -61,4 +62,4 @@ class Finder:
             finally: g.close(); self.now = None
 
 
-def rank(m): return 1 if m[2] == "3.5 mm jack" else 0  # do not jump between two good ones
+def rank(m): return 1 if m[2] == JACK else 0  # do not jump between two good ones

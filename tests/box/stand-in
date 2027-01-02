@@ -1,5 +1,5 @@
 #!/bin/bash
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 # Stands in for apt-get, dpkg, systemctl, docker and nvidia-ctk
 S=/var/tmp/box; mkdir -p $S 2>/dev/null; chmod 777 $S 2>/dev/null; n=$(basename "$0"); echo "$n $*" >> $S/calls; chmod 666 $S/calls 2>/dev/null; f() { echo "$1" | tr '/:@' ___; }
 case $n in

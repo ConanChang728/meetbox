@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 # with an additional permission under section 7 for NVIDIA's libraries: see NOTICE
 """YuNet (MIT) made ready for the DLA: without its last reshapes, all outputs of one size joined to 16 channels, the DLA's own format."""
 import sys

@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """The two lights of the box that software can switch: system and Wi-Fi. Only these two are given to the app (MB_LED, MB_LED_WIFI in .env, compose.yaml).
 
 The choice stays when MeetBox is off: an owner who sleeps beside the box does not want the light back. After a restart of the box

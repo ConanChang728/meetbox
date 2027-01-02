@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Start the web server: on the address MB_HOST and always on the box itself (http://localhost:8090)."""
 import os, socket, sys
 import uvicorn

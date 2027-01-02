@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Japanese test sentences with the Open JTalk voice, clean and with engine noise. Usage: make_audio_ja.py OUT_DIR  (pip install pyopenjtalk)"""
 import sys, os, json, numpy as np, soundfile as sf, pyopenjtalk
 sys.argv = [sys.argv[0], "", sys.argv[1]]; out = sys.argv[2]; os.makedirs(out, exist_ok=True)

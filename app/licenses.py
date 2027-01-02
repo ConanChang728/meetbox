@@ -1,10 +1,10 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """MeetBox itself and every part that is not our own work, with the licence text. Shown in Settings > License, works without internet."""
 import functools, importlib.metadata as meta, pathlib, re
 HERE = pathlib.Path(__file__).parent.parent / "licenses"; DOC = pathlib.Path("/usr/share/doc"); COMMON = pathlib.Path("/usr/share/common-licenses")
 OWN, MODEL, PROG, PY, SYS = "MeetBox", "AI models", "Programs", "Python parts", "System parts"
 FIXED = [  # group, name, what it does here, licence, files with the text
-    (OWN, "MeetBox", "This app. Copyright (C) 2026 Conan Chang", "AGPL-3.0 or later", [HERE.parent / "NOTICE", HERE.parent / "LICENSE"]),
+    (OWN, "MeetBox", "This app. Copyright (C) 2026 Conan Chang", "Apache-2.0", [HERE.parent / "NOTICE", HERE.parent / "LICENSE"]),
     (MODEL, "Gemma 4 E4B (Google)", "Translation and minutes", "Apache-2.0", [COMMON / "Apache-2.0"]),
     (MODEL, "Qwen3 4B (Alibaba Cloud)", "Translation, only on request", "Apache-2.0", [HERE / "qwen.txt"]),
     (MODEL, "Qwen3-ASR 0.6B and 1.7B (Alibaba Cloud)", "Speech to text", "Apache-2.0", [HERE / "qwen.txt"]),

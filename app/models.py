@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Choose, switch, compare, add and delete AI models. The list is models.json plus the files in models/added; a model counts as installed when its files or server are there."""
 import hashlib, json, os, pathlib, re, shutil, subprocess, threading, time, urllib.parse
 import httpx, numpy as np

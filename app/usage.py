@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """AI usage of the box, after the AI usage page of NVS. Read every second, averages stored once a minute, kept 7 days.
 
 GPU is the graphics chip's own busy counter (the figure tegrastats shows as GR3D_FREQ): everything on the box together.

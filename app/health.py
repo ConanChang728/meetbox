@@ -1,10 +1,11 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Hourly check of the parts a meeting needs, after the health check of NVS. It only looks and reports, it never restarts or changes anything.
 
 Without a meeting the two AI models get a tiny real job (one spoken sentence, one translation). In a meeting they are left alone and
 the caption delay is read instead. Nothing a person said is stored here."""
 import json, pathlib, shutil, threading, time, wave
 import numpy as np
+from .mic import JACK
 EVERY, FIRST, KEEP = 3600, 90, 30 * 86400  # seconds
 SOUND = pathlib.Path(__file__).parent / "check.wav"  # a computer voice: "Good morning. Let's start the daily site meeting."
 OK, WARN, BAD = "ok", "warning", "problem"
@@ -44,7 +45,10 @@ class Health:
         if "117" not in r: return BAD, f"It answers, but the text is wrong: “{r[:60]}”"
         return (WARN if s > 5 else OK), f"Test sentence translated in {s:.1f} s"
 
-    def microphone(self): n = self.box.mic_name(); return (OK, n) if n else (WARN, "No microphone found. Plug one in before the next meeting")
+    def microphone(self):
+        n = self.box.mic_name()
+        if n == JACK: return WARN, "No USB microphone found. The box cannot tell if something is plugged into its 3.5 mm jack. Try it: Start, then Microphone test"
+        return (OK, n) if n else (WARN, "No microphone found. Plug one in before the next meeting")
 
     def disk(self):
         d = shutil.disk_usage(self.box.data); g = d.free / 1e9; return (BAD if g < 2 else WARN if g < 10 else OK), f"{g:.0f} GB free" + (". A meeting needs 2 GB to start" if g < 10 else "")

@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Clicks through the whole page like a person, in a real browser. Started by tests/ui.sh, inside a copy of the app with its own empty data.
 
 Every press is a real mouse press on what is really visible there. The page also writes down every control it ever showed and every one that
@@ -103,6 +103,7 @@ async def _():
     A = "document.querySelector('[data-sub=about]')?.getAttribute('aria-current')=='true'&&document.querySelector('#about')?.getClientRects().length>0&&document.querySelector('#abn').innerText.includes(' and ')"
     await p.tab("settings"); await p.click("[data-sub=about]"); await p.until(A, 6, "the page with the models in use"); await p.shot("about")
     ok("/docs/REPORT.md" in await p.js("document.querySelector('#abg').href"))
+    await p.until("/^\\d+\\.\\d+\\.\\d+$/.test(document.querySelector('#abv').textContent)", 6, "the version"); await p.click("#abli"); await p.until("!!document.querySelector('#src')&&document.querySelector('[data-sub=license]').getAttribute('aria-current')=='true'", 8, "License from About"); t = await p.text("#sp .card"); ok("Conan Chang" in t and "without any warranty" in t and "github.com/ConanChang728/meetbox" in t, t); await p.shot("license"); await p.click("#logo"); await p.until("!!document.querySelector('#abli')", 6, "About again")
     for q, w in (("#abs", "MeetBox: product specification"), ("#abl", "MeetBox: technical report")): ok(await p.js(f"fetch(document.querySelector('{q}').href).then(r=>r.text()).then(t=>t.includes('<h1>{w}</h1>'))"), w + " does not open on the box")
     for k in ("room", "ai", "cams", "meetings"): await p.tab(k); await p.click("#abt"); await p.until(A, 6, "About, from " + k); ok(await p.js("scrollY==0&&!document.querySelector('dialog[open]')&&document.querySelector('[data-p=settings]').getAttribute('aria-current')=='page'"))
     await p.click("#logo"); await p.until(A, 6, "About, pressed again"); await p.click("#abm"); await p.until("!!document.querySelector('#mdl')", 8, "Settings, AI Models"); await p.tab("room")
@@ -160,7 +161,7 @@ async def _():
 @step("room", "Muted before Start: it starts muted; title and time above the boxes")
 async def _():
     await p.click("#mic"); await p.click("#pop [data-mute]"); await p.key("Escape", 27); await p.click("#rec"); await p.type("#title", "UITest <b>room</b> 会議"); await p.click("#go"); await p.until("document.querySelector('#rec').textContent=='Stop'"); ok(await p.text("#ml") == "Muted")
-    ok("UITest <b>room</b> 会議" in await p.text("#now") and await p.text("#who") == "MeetBox"); ok(await p.js("Math.abs(document.querySelector('#now').getBoundingClientRect().left-document.querySelector('#tr').getBoundingClientRect().left)<2"), "the title is not above the left box"); await asyncio.sleep(5); ok(not (await live())["sentences"], "words were heard while muted")
+    ok("UITest <b>room</b> 会議" in await p.text("#now") and await p.js("document.querySelector('#logo').getAttribute('aria-label')") == "MeetBox"); ok(await p.js("Math.abs(document.querySelector('#now').getBoundingClientRect().left-document.querySelector('#tr').getBoundingClientRect().left)<2"), "the title is not above the left box"); await asyncio.sleep(5); ok(not (await live())["sentences"], "words were heard while muted")
     await p.click("#mic"); await p.click("#pop [data-mute]"); await p.key("Escape", 27); ok(await p.text("#ml") == "Mic on")
 
 @step("room", "Captions come in both languages, with Now speaking")
@@ -377,18 +378,26 @@ async def _():
     N = "document.querySelectorAll('#sp [data-d]').length"; B = "#tf button"; await p.tab("settings"); await p.click("[data-sub=terms]"); await p.type("#term_en", "UITest V-117"); await p.click(B); await p.said("Japanese or the Chinese"); ok(not await p.api("GET", "terms")); await p.type("#term_ja", "バルブ"); await p.type("#term_zh", "阀门"); await p.type("#tno", "<img src=x onerror=uitBad('html')>"); await p.click(B); await p.until(N + "==1")
     r = (await p.api("GET", "terms"))[0]; ok((r["en"], r["ja"], r["zh"]) == ("UITest V-117", "バルブ", "阀门")); await p.type("#term_en", "Second"); await p.type("#term_ja", "二"); await p.click(B); await p.until(N + "==2"); await p.click(f'[data-d="{r["id"]}"]'); await p.until(N + "==1"); await p.click("#sp [data-d]"); await p.until(N + "==0"); ok(not await p.api("GET", "terms"))
 
-@step("settings", "Device: storage; health check by hand; its history opens")
-async def _(): ok(await p.text("[data-sub=status]") == "Device"); await p.click("[data-sub=status]"); await p.click("#hnow"); await p.until("document.querySelectorAll('#hc tr').length==9", 30, "nine checks"); await p.until("!document.querySelector('#hnow').disabled", 30); t = await p.text("#hc"); ok("understood in" in t and "translated in" in t and "Problem" not in t, t); await p.click("#hold summary"); ok(await p.js("document.querySelector('#hold').open"))
-
-@step("settings", "Device: Box LEDs, System and Wi-Fi: each off and on by itself, kept after a reload; no such card on a box without lights")
+# the shared Device page keeps its parts for itself (shadow root)
+DEV = "document.querySelector('device-page').shadowRoot"
+@step("settings", "Device: the shared page with figures and alerts; room for meetings, health check by hand, its history opens")
 async def _():
-    f = pathlib.Path("/tmp/led"); w = pathlib.Path("/tmp/led-wifi"); D = "[data-sub=status]"; f.unlink(missing_ok=True); shutil.rmtree(w, ignore_errors=True)
-    async def device(): await p.tab("room"); await p.tab("settings"); await p.click(D); await p.until("!!document.querySelector('#hnow')")
-    N = "[...document.querySelectorAll('[data-led][aria-pressed=true]')].map(x=>x.dataset.led).join()"; W = lambda: "".join((w / x).read_text().strip() for x in ("link", "tx", "rx"))
-    await device(); ok(not await p.js("!!document.querySelector('#led')"), "a card without a light"); f.write_text("1\n"); await device(); ok(await p.js(N) == "box1", "only the light that is there")
-    w.mkdir(); [(w / x).write_text(v) for x, v in (("link", "1\n"), ("tx", "1\n"), ("rx", "0\n"))]; await device(); ok(await p.js(N) == "box1,wifi1")
-    await p.click('[data-led="wifi0"]'); await p.said("The Wi-Fi LED is off"); ok(W() == "000" and f.read_text().strip() == "1" and await p.js(N) == "box1,wifi0"); await p.click('[data-led="box0"]'); await p.said("The system LED is off"); ok(f.read_text().strip() == "0" and await p.js(N) == "box0,wifi0"); await p.shot("led")
-    await p.load(); await device(); ok(await p.js(N) == "box0,wifi0", "forgotten after a reload"); await p.click('[data-led="wifi1"]'); await p.said("The Wi-Fi LED is on"); ok(W() == "110"); await p.click('[data-led="box1"]'); await p.said("The system LED is on"); ok(f.read_text().strip() == "1" and await p.js(N) == "box1,wifi1")
+    ok(await p.text("[data-sub=status]") == "Device"); await p.click("[data-sub=status]"); await p.until("!!document.querySelector('device-page')?.shadowRoot"); await p.until(DEV + ".querySelectorAll('#live .box').length==5", 20, "five figures"); await p.until(DEV + ".querySelectorAll('#set .box').length>=3", 20)
+    t = await p.text("#devmb"); ok("Room for meetings" in t and "days" in t and "Microphone" in t and "Camera" in t, t); ok(await p.js("document.querySelectorAll('#hc').length==1&&!document.querySelector('#led')"))
+    await p.until(f"!!{DEV}.querySelector('#more')", 20); await p.js(DEV + ".querySelector('#more').click()"); await p.until(f"{DEV}.querySelector('h1').textContent=='System Alerts'"); ok(await p.js("document.querySelector('#devmb').hidden"), "MeetBox parts under the alerts"); await p.shot("alerts")
+    await p.js(DEV + ".querySelector('.back').click()"); await p.until(f"{DEV}.querySelector('h1').textContent=='Device'"); ok(not await p.js("document.querySelector('#devmb').hidden"))
+    await p.click("#hnow"); await p.until("document.querySelectorAll('#hc tr').length==9", 30, "nine checks"); await p.until("!document.querySelector('#hnow').disabled", 30); t = await p.text("#hc"); ok("understood in" in t and "translated in" in t and "Problem" not in t, t); await p.click("#hold summary"); ok(await p.js("document.querySelector('#hold').open")); await p.shot("device")
+    for w in (390, 1280): await p.size(w, 900); ok(await p.js("document.documentElement.scrollWidth<=innerWidth"), f"wider than the screen at {w}")
+
+@step("settings", "Device: LEDs, System and Wi-Fi: each off and on by itself, kept after a reload; no buttons on a box without lights")
+async def _():
+    f = pathlib.Path("/tmp/led"); w = pathlib.Path("/tmp/led-wifi"); f.unlink(missing_ok=True); shutil.rmtree(w, ignore_errors=True)
+    N = f"[...{DEV}.querySelectorAll('[data-led][aria-pressed=true]')].map(x=>x.dataset.led).join()"; W = lambda: "".join((w / x).read_text().strip() for x in ("link", "tx", "rx"))
+    async def device(want): await p.tab("room"); await p.tab("settings"); await p.click("[data-sub=status]"); await p.until(f"!!document.querySelector('device-page')?.shadowRoot&&!!{DEV}.querySelector('#led')&&{N}=='{want}'", 10, "lights: " + want)
+    async def press(k, text, want): await p.js(f"{DEV}.querySelector('[data-led={k}]').click()"); await p.said(text); await p.until(f"{N}=='{want}'")
+    await device(""); f.write_text("1\n"); await device("box1"); w.mkdir(); [(w / x).write_text(v) for x, v in (("link", "1\n"), ("tx", "1\n"), ("rx", "0\n"))]; await device("box1,wifi1")
+    await press("wifi0", "The Wi-Fi LED is off", "box1,wifi0"); ok(W() == "000" and f.read_text().strip() == "1"); await press("box0", "The system LED is off", "box0,wifi0"); ok(f.read_text().strip() == "0"); await p.shot("led")
+    await p.load(); await device("box0,wifi0"); await press("wifi1", "The Wi-Fi LED is on", "box0,wifi1"); ok(W() == "110"); await press("box1", "The system LED is on", "box1,wifi1"); ok(f.read_text().strip() == "1")
 
 @step("settings", "License: every text opens and is not empty")
 async def _(): await p.click("[data-sub=license]"); await p.until("document.querySelectorAll('.lic').length>10"); await p.click(".lic summary"); await p.until("document.querySelector('.lic pre').textContent.length>500"); L = await p.api("GET", "licenses"); T = await asyncio.gather(*(p.api("GET", f"licenses/{x['id']}") for x in L)); e = [x["name"] for x, t in zip(L, T) if len(t["text"]) < 60]; ok(not e, "no text: " + ", ".join(e))

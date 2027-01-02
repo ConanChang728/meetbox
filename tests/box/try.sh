@@ -1,5 +1,5 @@
 #!/bin/bash
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 # Runs inside the pretend box. /src = this repository (only read)
 set -eE; trap 'echo "FAILED at line $LINENO"; tail -20 /tmp/o; tail -5 /var/tmp/box/calls' ERR
 git config --system --add safe.directory '*'

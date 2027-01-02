@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 # with an additional permission under section 7 for NVIDIA's libraries: see NOTICE
 """Translate the model for the DLA of this box. "Standalone": nothing may run on the graphics chip, else this fails."""
 import sys

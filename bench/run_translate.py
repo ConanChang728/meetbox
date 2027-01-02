@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Translation test with the test sentences. Usage: run_translate.py [URL] [MODEL] [NAME] [script|script_ja]
 Defaults: http://127.0.0.1:8091 live. Rules check numbers, codes and "not"; a person must read the rest."""
 import json, os, sys, time

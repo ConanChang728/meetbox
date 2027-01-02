@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Boxes round faces in a camera picture or a recorded video. The model runs on the DLA only (folder face/), never on the graphics chip.
 It works only while somebody looks at the picture. It finds faces, it does not know whose they are, and nothing is kept."""
 import asyncio, json, os, socket, time

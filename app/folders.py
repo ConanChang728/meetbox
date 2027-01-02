@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """A saved meeting as a folder with its name: on this box, a USB disk or a network drive. And back again.
 
 What was chosen when saving is in it: minutes and transcripts to read, sound, video, and meeting.json, from which MeetBox reads the meeting again.

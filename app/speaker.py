@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Plays the sound of a saved meeting on the monitor plugged into the box (HDMI). The page is the remote control."""
 import glob, re, subprocess, threading, time, wave
 import numpy as np

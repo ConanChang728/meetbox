@@ -36,8 +36,8 @@ services:
     env_file: .env
     volumes: ["./data:/srv/data", "./models:/srv/models", "/dev/snd:/dev/snd", "/dev:/hostdev:ro", "/etc/localtime:/etc/localtime:ro",
       "${MB_SAVED_DIR:-${HOME}/Documents/MeetBox}:/srv/saved", "/media/${USER:-ubuntu}:/plug/media:rslave", "/mnt:/plug/mnt:rslave",
-      "${MB_LED:-/dev/null}:/srv/led", "${MB_LED_WIFI:-/dev/null}:/srv/led-wifi"]   # saved meetings: on the box, USB disks, network drives. rslave: also what is plugged in later. led: the two lights of the box that Settings > Device switches
-    environment: {MB_SAVED: /srv/saved}
+      "${MB_LED:-/dev/null}:/srv/led", "${MB_LED_WIFI:-/dev/null}:/srv/led-wifi", "/sys/firmware/devicetree/base:/srv/board:ro"]   # saved meetings: on the box, USB disks, network drives. rslave: also what is plugged in later. led: the two lights of the box that Settings > Device switches
+    environment: {MB_SAVED: /srv/saved, DEVICE_TREE: /srv/board}   # board: its name, for the Device page on a box without the Deck
   # docker compose run --rm dev <command>
   dev:
     profiles: ["dev"]

@@ -1,5 +1,5 @@
 #!/bin/sh
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 # Pretend monitor for tests/ui.sh: it is there while /tmp/hdmi exists
 [ -e /tmp/hdmi ] && v=on || v=off
 printf "numid=1,iface=CARD,name='HDMI/DP,pcm=3 Jack'\n  ; type=BOOLEAN\n  : values=$v\n"

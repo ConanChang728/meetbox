@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Speech test. Usage: run_speech.py qwen|qwen-hot|whisper|whisper-large|whisper-translate MODEL_DIR AUDIO_DIR [script|script_ja]
 Scores the parts that matter on site: codes, numbers, 'do not' and English words inside Chinese."""
 import sys, json, os, re, time, soundfile as sf

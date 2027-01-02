@@ -1,5 +1,4 @@
-// MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
-// with an additional permission under section 7 for NVIDIA's libraries: see NOTICE
+// MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 // Faces in a picture, on the DLA only. TCP on 127.0.0.1: 480 x 288 x 3 bytes (BGR) in, one line of JSON out.
 // Nothing is kept: no picture, no face data, only boxes go back. It finds faces, it does not know whose they are.
 #include <arpa/inet.h>

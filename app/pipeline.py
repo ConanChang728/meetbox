@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Live meeting: sound -> file, sentences -> text -> other language -> screen. Sound is always saved first."""
 import collections, difflib, itertools, os, queue, re, struct, subprocess, threading, time
 from concurrent.futures import ThreadPoolExecutor

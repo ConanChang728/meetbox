@@ -1,5 +1,5 @@
 #!/bin/sh
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 # with an additional permission under section 7 for NVIDIA's libraries: see NOTICE
 # The DLA needs NVIDIA's own libcuda. Some boxes carry a changed one of the maker beside it: then the original is taken, here in the container only.
 set -e

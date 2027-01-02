@@ -1,5 +1,5 @@
 #!/bin/bash
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 # Puts MeetBox on an NVIDIA Jetson Orin with JetPack 6.2 and starts it. One line, as your normal user, from any folder:
 #   wget -qO- https://raw.githubusercontent.com/ConanChang728/meetbox/main/meetbox_install.sh | bash
 # Again = safe: what is done is not done twice, and your meetings, settings and models stay.

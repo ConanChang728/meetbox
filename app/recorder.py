@@ -1,4 +1,4 @@
-# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: AGPL-3.0-or-later
+# MeetBox - Copyright (C) 2026 Conan Chang - SPDX-License-Identifier: Apache-2.0
 """Saves the camera's own video without conversion. Runs apart from the AI: if one fails, the other continues."""
 import os, re, subprocess, threading, time
 
